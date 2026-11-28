@@ -1,0 +1,43 @@
+# @package _global_
+defaults:
+  - /model/smamba_yolox: default
+
+training:
+  precision: 16
+  max_epochs: 10000
+  max_steps: 30000
+  learning_rate: 0.000141
+  lr_scheduler:
+    use: True
+    total_steps: ${..max_steps}
+    pct_start: 0.005
+    div_factor: 20
+    final_div_factor: 10000
+validation:
+  val_check_interval: 10000
+  check_val_every_n_epoch: null
+batch_size:
+  train: 4
+  eval: 2
+hardware:
+  num_workers:
+    train: 8
+    eval: 2
+dataset:
+  train:
+    sampling: 'stream'
+  eval:
+    sampling: 'stream'
+  ev_repr_name: 'stacked_histogram_dt=33_nbins=10'
+  sequence_length: 5
+  resolution_hw: [720, 1280]
+  downsample_by_factor_2: False
+  only_load_end_labels: False
+model:
+  backbone:
+    partition_split_32: 1
+    hr_folding:
+      enable: True
+      fold_factor: 2
+      hidden_chans: 64
+      channel_layout: 'p2_t10'

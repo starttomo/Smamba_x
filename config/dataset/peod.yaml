@@ -1,0 +1,8 @@
+defaults:
+  - base
+name: peod
+ev_repr_name: 'stacked_histogram_dt=33_nbins=10'  # 和你实际转换的名字保持一致
+sequence_length: 11
+resolution_hw: [720, 1280]
+downsample_by_factor_2: True
+only_load_end_labels: False
