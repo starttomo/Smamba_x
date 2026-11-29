@@ -228,10 +228,10 @@ class STHaarFolding(nn.Module):
 
         if self.return_hf_detail:
             self.hf_encoder = nn.Sequential(
-                nn.Conv2d(3 * in_chans, 64, kernel_size=3, stride=2, padding=1, bias=False),
-                nn.GroupNorm(8, 64),
+                nn.Conv2d(3 * in_chans, 32, kernel_size=3, stride=2, padding=1, bias=False),
+                nn.GroupNorm(8, 32),
                 nn.GELU(),
-                nn.Conv2d(64, hf_out_chans, kernel_size=3, stride=2, padding=1, bias=False),
+                nn.Conv2d(32, hf_out_chans, kernel_size=3, stride=2, padding=1, bias=False),
                 nn.GroupNorm(8, hf_out_chans),
                 nn.GELU(),
             )
@@ -315,7 +315,7 @@ class STHaarFolding(nn.Module):
                 + x_any[:, :, 1::2, 1::2]
             )
             single_px = (n_any <= 1.0).to(x.dtype)
-            impulse_ratio = (hh.abs() / (ll.abs() + 1e-4)).clamp(0.0, 1.0)
+            impulse_ratio = (hh.abs() / (ll.abs() + 1e-3)).clamp(0.0, 1.0)
             ll_raw = s / n_cell.clamp(min=1.0)
 
             # Cross-bin temporal continuity (allow 3x3 spatial tolerance between adjacent bins)
@@ -364,9 +364,9 @@ class STHaarFolding(nn.Module):
 
         with torch.no_grad():
             denoise_gate = (1.0 - torch.sigmoid(self.noise_alpha) * st_isolated).clamp(min=0.0)
-            ll_norm = ll_raw * denoise_gate
-            w = self.time_weights.to(dtype=ll_norm.dtype, device=x.device)
-            x_time_folded = torch.sum(F.relu(ll_norm) * w, dim=1, keepdim=True)
+            ll_density = (0.25 * s).to(dtype=denoise_gate.dtype) * denoise_gate
+            w = self.time_weights.to(dtype=ll_density.dtype, device=x.device)
+            x_time_folded = torch.sum(F.relu(ll_density) * w, dim=1, keepdim=True)
 
         if self.return_hf_detail:
             if self.training:

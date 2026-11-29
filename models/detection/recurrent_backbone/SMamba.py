@@ -47,6 +47,8 @@ class RNNDetector(BaseDetector):
         ###### Config ######
         # k in Sparse SS2D
         self.gaussian_kernel = mdl_config.gaussian_kernel
+        _g_blur = get_gaussian_kernel(kernel_size=self.gaussian_kernel)
+        self.register_buffer("gaussian_weight", _g_blur.weight.data.clone(), persistent=False)
         # beta in STCA
         self.factor = mdl_config.factor
         self.hw = mdl_config.resolution_hw
@@ -115,6 +117,8 @@ class RNNDetector(BaseDetector):
             if self.hr_folding.return_hf_detail:
                 s2_ch = dims[1]
                 self.hf_proj = nn.Conv2d(hf_out_chans, s2_ch, kernel_size=1, bias=False) if hf_out_chans != s2_ch else nn.Identity()
+                self.hf_norm = LayerNorm2d(s2_ch)
+                self.hf_s8_scale = nn.Parameter(torch.full((1, s2_ch, 1, 1), 0.1))
                 self.hf_s8_gate = nn.Sequential(
                     nn.Conv2d(s2_ch * 2, s2_ch, kernel_size=1, bias=False),
                     nn.GroupNorm(8, s2_ch),
@@ -125,6 +129,8 @@ class RNNDetector(BaseDetector):
                 nn.init.constant_(self.hf_s8_gate[-1].bias, -2.0)
             else:
                 self.hf_proj = None
+                self.hf_norm = None
+                self.hf_s8_scale = None
                 self.hf_s8_gate = None
         else:
             _make_patch_embed = dict(
@@ -133,6 +139,8 @@ class RNNDetector(BaseDetector):
             ).get(patchembed_version, None)
             self.patch_embed = _make_patch_embed(in_chans, dims[0], patch_size, patch_norm, norm_layer, channel_first=self.channel_first)
             self.hf_proj = None
+            self.hf_norm = None
+            self.hf_s8_scale = None
             self.hf_s8_gate = None
 
         checkpoint_stages = set(mdl_config.get('checkpoint_stages', []))
@@ -267,8 +275,11 @@ class RNNDetector(BaseDetector):
         for stage_idx, stage in enumerate(self.stages):
             if stage_idx == 0:
                 # Spatial Continuity Assessment
-                blur_layer = get_gaussian_kernel(kernel_size = self.gaussian_kernel).cuda()
-                x_time = blur_layer(x_time)
+                x_time = F.conv2d(
+                    x_time,
+                    self.gaussian_weight.to(dtype=x_time.dtype, device=x.device),
+                    padding=self.gaussian_kernel // 2,
+                )
             if stage_idx in [0, 1]:
                 # Local Window Sorting for stage 1 and 2
                 x_time2 = self.maxpl(x_time)
@@ -310,10 +321,10 @@ class RNNDetector(BaseDetector):
             B, C, H, W = x_time.shape
         if hf_s8 is not None:
             if self.stem_stride_4 and self.hf_s8_gate is not None:
-                hf_feat = self.hf_proj(hf_s8)
+                hf_feat = self.hf_norm(self.hf_proj(hf_s8))
                 s2_feat = output[2]
                 gate = torch.sigmoid(self.hf_s8_gate(torch.cat([s2_feat, hf_feat], dim=1)))
-                output[2] = s2_feat + hf_feat * gate
+                output[2] = s2_feat + hf_feat * gate * self.hf_s8_scale
             else:
                 output[0] = hf_s8
         return output, states

@@ -15,7 +15,7 @@ training:
     div_factor: 20
     final_div_factor: 10000
 validation:
-  val_check_interval: 10000
+  val_check_interval: 20000
   check_val_every_n_epoch: null
 batch_size:
   train: 2
@@ -42,16 +42,18 @@ dataset:
 model:
   backbone:
     partition_split_32: 1
-    checkpoint_stages: [0, 1, 2]
+    gaussian_kernel: 3
+    factor: 1.5
+    checkpoint_stages: [0]
     scmm_pool_hw: [12, 20]
-    stca_log_compress: True
-    stca_min_keep_ratio: 0.15
+    stca_log_compress: False
+    stca_min_keep_ratio: 0.10
     hr_folding:
       enable: True
       mode: 'st_haar'
       stem_stride_4: True
       fold_factor: 2
-      hidden_chans: 64
+      hidden_chans: 32
       channel_layout: 'p2_t10'
       return_hf_detail: True
       hf_out_chans: 128
