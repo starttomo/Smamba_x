@@ -131,6 +131,9 @@ class Module(pl.LightningModule):
         else:
             assert self.mode_2_batch_size[mode] == batch_size
 
+        train_viz_enabled = bool(self.full_config.logging.train.high_dim.enable)
+        need_train_postprocess = train_viz_enabled or (mode in self.mode_2_psee_evaluator)
+
         prev_states = self.mode_2_rnn_states[mode].get_states(worker_id=worker_id)
         backbone_feature_selector = BackboneFeatureSelector()
         ev_repr_selector = EventReprSelector()
@@ -160,8 +163,9 @@ class Module(pl.LightningModule):
                 backbone_feature_selector.add_backbone_features(backbone_features=backbone_features,
                                                                 selected_indices=valid_batch_indices)
                 obj_labels.extend(current_labels)
-                ev_repr_selector.add_event_representations(event_representations=ev_tensors,
-                                                           selected_indices=valid_batch_indices)
+                if train_viz_enabled:
+                    ev_repr_selector.add_event_representations(event_representations=ev_tensors,
+                                                               selected_indices=valid_batch_indices)
 
         self.mode_2_rnn_states[mode].save_states_and_detach(worker_id=worker_id, states=prev_states)
         assert len(obj_labels) > 0
@@ -173,30 +177,37 @@ class Module(pl.LightningModule):
         predictions, losses = self.mdl.forward_detect(backbone_features=selected_backbone_features,
                                                       targets=labels_yolox)
 
-        if self.mode_2_sampling_mode[mode] in (DatasetSamplingMode.MIXED, DatasetSamplingMode.RANDOM):
-            # We only want to evaluate the last batch_size samples if we use random sampling (or mixed).
-            # This is because otherwise we would mostly evaluate the init phase of the sequence.
-            predictions = predictions[-batch_size:]
-            obj_labels = obj_labels[-batch_size:]
-
-        pred_processed = postprocess(prediction=predictions,
-                                     num_classes=self.mdl_config.head.num_classes,
-                                     conf_thre=self.mdl_config.postprocess.confidence_threshold,
-                                     nms_thre=self.mdl_config.postprocess.nms_threshold)
-
-        loaded_labels_proph, yolox_preds_proph = to_prophesee(obj_labels, pred_processed)
-
         assert losses is not None
         assert 'loss' in losses
 
-        # For visualization, we only use the last batch_size items.
-        output = {
-            ObjDetOutput.LABELS_PROPH: loaded_labels_proph[-batch_size:],
-            ObjDetOutput.PRED_PROPH: yolox_preds_proph[-batch_size:],
-            ObjDetOutput.EV_REPR: ev_repr_selector.get_event_representations_as_list(start_idx=-batch_size),
-            ObjDetOutput.SKIP_VIZ: False,
-            'loss': losses['loss']
-        }
+        if need_train_postprocess:
+            if self.mode_2_sampling_mode[mode] in (DatasetSamplingMode.MIXED, DatasetSamplingMode.RANDOM):
+                # We only want to evaluate the last batch_size samples if we use random sampling (or mixed).
+                # This is because otherwise we would mostly evaluate the init phase of the sequence.
+                predictions = predictions[-batch_size:]
+                obj_labels = obj_labels[-batch_size:]
+
+            with torch.no_grad():
+                pred_processed = postprocess(prediction=predictions.detach(),
+                                             num_classes=self.mdl_config.head.num_classes,
+                                             conf_thre=self.mdl_config.postprocess.confidence_threshold,
+                                             nms_thre=self.mdl_config.postprocess.nms_threshold)
+
+            loaded_labels_proph, yolox_preds_proph = to_prophesee(obj_labels, pred_processed)
+
+            output = {
+                ObjDetOutput.LABELS_PROPH: loaded_labels_proph[-batch_size:],
+                ObjDetOutput.PRED_PROPH: yolox_preds_proph[-batch_size:],
+                ObjDetOutput.SKIP_VIZ: not train_viz_enabled,
+                'loss': losses['loss']
+            }
+            if train_viz_enabled:
+                output[ObjDetOutput.EV_REPR] = ev_repr_selector.get_event_representations_as_list(start_idx=-batch_size)
+        else:
+            output = {
+                ObjDetOutput.SKIP_VIZ: True,
+                'loss': losses['loss']
+            }
 
         # Logging
         prefix = f'{mode_2_string[mode]}/'
@@ -231,6 +242,8 @@ class Module(pl.LightningModule):
         else:
             assert self.mode_2_batch_size[mode] == batch_size
 
+        val_viz_enabled = bool(self.full_config.logging.validation.high_dim.enable)
+
         prev_states = self.mode_2_rnn_states[mode].get_states(worker_id=worker_id)
         backbone_feature_selector = BackboneFeatureSelector()
         ev_repr_selector = EventReprSelector()
@@ -257,8 +270,9 @@ class Module(pl.LightningModule):
                                                                     selected_indices=valid_batch_indices)
 
                     obj_labels.extend(current_labels)
-                    ev_repr_selector.add_event_representations(event_representations=ev_tensors,
-                                                               selected_indices=valid_batch_indices)
+                    if val_viz_enabled:
+                        ev_repr_selector.add_event_representations(event_representations=ev_tensors,
+                                                                   selected_indices=valid_batch_indices)
         self.mode_2_rnn_states[mode].save_states_and_detach(worker_id=worker_id, states=prev_states)
         if len(obj_labels) == 0:
             return {ObjDetOutput.SKIP_VIZ: True}
@@ -272,13 +286,18 @@ class Module(pl.LightningModule):
 
         loaded_labels_proph, yolox_preds_proph = to_prophesee(obj_labels, pred_processed)
 
-        # For visualization, we only use the last item (per batch).
-        output = {
-            ObjDetOutput.LABELS_PROPH: loaded_labels_proph[-1],
-            ObjDetOutput.PRED_PROPH: yolox_preds_proph[-1],
-            ObjDetOutput.EV_REPR: ev_repr_selector.get_event_representations_as_list(start_idx=-1)[0],
-            ObjDetOutput.SKIP_VIZ: False,
-        }
+        if val_viz_enabled:
+            # For visualization, we only use the last item (per batch).
+            output = {
+                ObjDetOutput.LABELS_PROPH: loaded_labels_proph[-1],
+                ObjDetOutput.PRED_PROPH: yolox_preds_proph[-1],
+                ObjDetOutput.EV_REPR: ev_repr_selector.get_event_representations_as_list(start_idx=-1)[0],
+                ObjDetOutput.SKIP_VIZ: False,
+            }
+        else:
+            output = {
+                ObjDetOutput.SKIP_VIZ: True,
+            }
 
         if self.started_training:
             self.mode_2_psee_evaluator[mode].add_labels(loaded_labels_proph)
@@ -352,6 +371,14 @@ class Module(pl.LightningModule):
             # For some reason PL calls this function when resuming.
             # We don't know yet the value of train_height_width, so we skip this
             self.run_psee_evaluator(mode=mode)
+
+    def on_validation_start(self) -> None:
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+
+    def on_validation_end(self) -> None:
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
 
     def on_validation_epoch_end(self) -> None:
         mode = Mode.VAL

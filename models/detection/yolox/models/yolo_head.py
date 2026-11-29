@@ -7,6 +7,7 @@ from typing import Dict, Optional
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+import torch.utils.checkpoint as cp
 try:
     from torch import compile as th_compile
 except ImportError:
@@ -162,6 +163,15 @@ class YOLOXHead(nn.Module):
             b.data.fill_(-math.log((1 - prior_prob) / prior_prob))
             conv.bias = torch.nn.Parameter(b.view(-1), requires_grad=True)
 
+    def _forward_level(self, k: int, x: torch.Tensor):
+        x = self.stems[k](x)
+        cls_feat = self.cls_convs[k](x)
+        cls_output = self.cls_preds[k](cls_feat)
+        reg_feat = self.reg_convs[k](x)
+        reg_output = self.reg_preds[k](reg_feat)
+        obj_output = self.obj_preds[k](reg_feat)
+        return cls_output, reg_output, obj_output
+
     def forward(self, xin, labels=None):
         train_outputs = []
         inference_outputs = []
@@ -173,16 +183,12 @@ class YOLOXHead(nn.Module):
         for k, (cls_conv, reg_conv, stride_this_level, x) in enumerate(
             zip(self.cls_convs, self.reg_convs, self.strides, xin)
         ):
-            x = self.stems[k](x)
-            cls_x = x
-            reg_x = x
-
-            cls_feat = cls_conv(cls_x)
-            cls_output = self.cls_preds[k](cls_feat)
-
-            reg_feat = reg_conv(reg_x)
-            reg_output = self.reg_preds[k](reg_feat)
-            obj_output = self.obj_preds[k](reg_feat)
+            if self.training and x.requires_grad and (x.shape[-2] * x.shape[-1] >= 10000):
+                cls_output, reg_output, obj_output = cp.checkpoint(
+                    self._forward_level, k, x, use_reentrant=False
+                )
+            else:
+                cls_output, reg_output, obj_output = self._forward_level(k, x)
 
             if self.training:
                 output = torch.cat([reg_output, obj_output, cls_output], 1)
@@ -199,17 +205,22 @@ class YOLOXHead(nn.Module):
                 if self.use_l1:
                     batch_size = reg_output.shape[0]
                     hsize, wsize = reg_output.shape[-2:]
-                    reg_output = reg_output.view(
+                    reg_output_l1 = reg_output.view(
                         batch_size, 1, 4, hsize, wsize
                     )
-                    reg_output = reg_output.permute(0, 1, 3, 4, 2).reshape(
+                    reg_output_l1 = reg_output_l1.permute(0, 1, 3, 4, 2).reshape(
                         batch_size, -1, 4
                     )
-                    origin_preds.append(reg_output.clone())
+                    origin_preds.append(reg_output_l1.clone())
                 train_outputs.append(output)
-            inference_output = torch.cat(
-                [reg_output, obj_output.sigmoid(), cls_output.sigmoid()], 1
-            )
+                with torch.no_grad():
+                    inference_output = torch.cat(
+                        [reg_output.detach(), obj_output.detach().sigmoid(), cls_output.detach().sigmoid()], 1
+                    )
+            else:
+                inference_output = torch.cat(
+                    [reg_output, obj_output.sigmoid(), cls_output.sigmoid()], 1
+                )
             inference_outputs.append(inference_output)
 
         # --------------------------------------------------------
@@ -235,15 +246,24 @@ class YOLOXHead(nn.Module):
                 "l1_loss": losses[4],
                 "num_fg": losses[5],
             }
-        self.hw = [x.shape[-2:] for x in inference_outputs]
-        # [batch, n_anchors_all, 85]
-        outputs = torch.cat(
-            [x.flatten(start_dim=2) for x in inference_outputs], dim=2
-        ).permute(0, 2, 1)
-        if self.decode_in_inference:
-            return self.decode_outputs(outputs), losses
-        else:
+            with torch.no_grad():
+                self.hw = [x.shape[-2:] for x in inference_outputs]
+                outputs = torch.cat(
+                    [x.flatten(start_dim=2) for x in inference_outputs], dim=2
+                ).permute(0, 2, 1)
+                if self.decode_in_inference:
+                    outputs = self.decode_outputs(outputs)
             return outputs, losses
+        else:
+            self.hw = [x.shape[-2:] for x in inference_outputs]
+            # [batch, n_anchors_all, 85]
+            outputs = torch.cat(
+                [x.flatten(start_dim=2) for x in inference_outputs], dim=2
+            ).permute(0, 2, 1)
+            if self.decode_in_inference:
+                return self.decode_outputs(outputs), losses
+            else:
+                return outputs, losses
 
     def get_output_and_grid(self, output, k, stride, dtype):
         grid = self.grids[k]

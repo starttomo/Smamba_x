@@ -14,7 +14,7 @@ from models.layers.maxvit.maxvit import (
     get_downsample_layer_Cf2Cl,
     PartitionType)
 from .base import BaseDetector
-from .hr_folding import EventHaarFolding
+from .hr_folding import EventHaarFolding, STHaarFolding
 import copy
 from typing import Optional, Callable, Any
 from collections import OrderedDict
@@ -73,21 +73,33 @@ class RNNDetector(BaseDetector):
         self.num_features = dims[-1]
         self.dims = dims
         self.stage_dims = dims
+        self.stca_log_compress = bool(mdl_config.get('stca_log_compress', False))
+        self.stca_min_keep_ratio = float(mdl_config.get('stca_min_keep_ratio', 0.0))
+        scmm_pool_hw = mdl_config.get('scmm_pool_hw', None)
+
         hr_folding_cfg = mdl_config.get('hr_folding', None)
         self.use_hr_folding = bool(hr_folding_cfg is not None and hr_folding_cfg.get('enable', False))
+        self.stem_stride_4 = bool(self.use_hr_folding and hr_folding_cfg.get('stem_stride_4', False))
         if self.use_hr_folding:
-            self.hr_folding = EventHaarFolding(
+            hr_mode = str(hr_folding_cfg.get('mode', 'haar'))
+            fold_cls = STHaarFolding if hr_mode == 'st_haar' else EventHaarFolding
+            default_hf_ch = 128 if self.stem_stride_4 else 64
+            hf_out_chans = int(hr_folding_cfg.get('hf_out_chans', default_hf_ch))
+            self.hr_folding = fold_cls(
                 in_chans=in_chans,
                 out_chans=in_chans,
                 hidden_chans=int(hr_folding_cfg.get('hidden_chans', 64)),
                 channel_layout=str(hr_folding_cfg.get('channel_layout', 'p2_t10')),
+                return_hf_detail=bool(hr_folding_cfg.get('return_hf_detail', False)),
+                hf_out_chans=hf_out_chans,
             )
-            self.strides = [8, 16, 32, 64]
+            self.strides = [4, 8, 16, 32] if self.stem_stride_4 else [8, 16, 32, 64]
         else:
             self.hr_folding = None
             self.strides = [4,8,16,32]
-        # AvgPool in STCA
-        self.time_embed = self._make_time_embed(patch_size)
+
+        # AvgPool in STCA: match post-folding stride (2 if stem_stride_4 else 4)
+        self.time_embed = self._make_time_embed(2 if self.stem_stride_4 else patch_size)
 
         ######## VSS config ########
         self.dpr = [x.item() for x in torch.linspace(0, drop_path_rate, sum(depths))]  # stochastic depth decay rule
@@ -98,12 +110,32 @@ class RNNDetector(BaseDetector):
         )
         norm_layer: nn.Module = _NORMLAYERS.get(norm_layer.lower(), None)
         self.pos_embed = self._pos_embed(dims[0], patch_size, self.hw[0], self.hw[1]) if posembed else None
-        _make_patch_embed = dict(
-            v1=self._make_patch_embed, 
-            v2=self._make_patch_embed_v2,
-        ).get(patchembed_version, None)
-        self.patch_embed = _make_patch_embed(in_chans, dims[0], patch_size, patch_norm, norm_layer, channel_first=self.channel_first)
-        
+        if self.stem_stride_4:
+            self.patch_embed = self._make_patch_embed_s2(in_chans, dims[0], patch_norm, norm_layer, channel_first=self.channel_first)
+            if self.hr_folding.return_hf_detail:
+                s2_ch = dims[1]
+                self.hf_proj = nn.Conv2d(hf_out_chans, s2_ch, kernel_size=1, bias=False) if hf_out_chans != s2_ch else nn.Identity()
+                self.hf_s8_gate = nn.Sequential(
+                    nn.Conv2d(s2_ch * 2, s2_ch, kernel_size=1, bias=False),
+                    nn.GroupNorm(8, s2_ch),
+                    nn.SiLU(inplace=True),
+                    nn.Conv2d(s2_ch, s2_ch, kernel_size=1),
+                )
+                nn.init.normal_(self.hf_s8_gate[-1].weight, mean=0.0, std=0.01)
+                nn.init.constant_(self.hf_s8_gate[-1].bias, -2.0)
+            else:
+                self.hf_proj = None
+                self.hf_s8_gate = None
+        else:
+            _make_patch_embed = dict(
+                v1=self._make_patch_embed,
+                v2=self._make_patch_embed_v2,
+            ).get(patchembed_version, None)
+            self.patch_embed = _make_patch_embed(in_chans, dims[0], patch_size, patch_norm, norm_layer, channel_first=self.channel_first)
+            self.hf_proj = None
+            self.hf_s8_gate = None
+
+        checkpoint_stages = set(mdl_config.get('checkpoint_stages', []))
         self.stages = nn.ModuleList()
         for stage_idx in range(self.num_layers):
             stage = RNNDetectorStage(i_layer=stage_idx,
@@ -111,10 +143,11 @@ class RNNDetector(BaseDetector):
                                      norm_layer=norm_layer,
                                      channel_first=self.channel_first,
                                      depths=depths,
-                                     use_checkpoint=use_checkpoint,
+                                     use_checkpoint=bool(use_checkpoint or (stage_idx in checkpoint_stages)),
                                      dims = self.dims,
                                      dpr= self.dpr,
-                                     stage_cfg=mdl_config.stage)
+                                     stage_cfg=mdl_config.stage,
+                                     scmm_pool_hw=scmm_pool_hw)
             self.stages.append(stage)
 
         self.num_stages = num_stages
@@ -192,12 +225,24 @@ class RNNDetector(BaseDetector):
             (norm_layer(embed_dim) if patch_norm else nn.Identity()),
         )
 
+    @staticmethod
+    def _make_patch_embed_s2(in_chans=20, embed_dim=64, patch_norm=True, norm_layer=nn.LayerNorm, channel_first=False):
+        return nn.Sequential(
+            nn.Conv2d(in_chans, embed_dim, kernel_size=3, stride=2, padding=1),
+            (nn.Identity() if channel_first else Permute(0, 2, 3, 1)),
+            (norm_layer(embed_dim) if patch_norm else nn.Identity()),
+        )
+
     def forward(self, x: th.Tensor, prev_states: Optional[LstmStates] = None, token_mask: Optional[th.Tensor] = None) \
             -> Tuple[BackboneFeatures, LstmStates]:
         # Temporal Continuity Assessment
         # B,C,H,W
+        hf_s8 = None
         if self.hr_folding is not None:
-            x, x_time = self.hr_folding(x)
+            if self.hr_folding.return_hf_detail:
+                x, x_time, hf_s8 = self.hr_folding(x)
+            else:
+                x, x_time = self.hr_folding(x)
         else:
             x_time = x.clone()
             for i in range(x_time.shape[1]//2):
@@ -233,18 +278,20 @@ class RNNDetector(BaseDetector):
                 x_time2 = x_time.flatten(2, 3)
 
             x_time = x_time.flatten(2, 3).squeeze(1)
+            x_time_s = torch.log1p(F.relu(x_time)) if self.stca_log_compress else x_time
             # Sparsification threshold
-            cc = torch.sum(x_time, dim=1) / (H*W * self.factor)
+            cc = torch.sum(x_time_s, dim=1) / (H*W * self.factor)
             gts = []
-            for batch_id in range(x_time.shape[0]):
-                gt = x_time[batch_id] >= cc[batch_id]
+            for batch_id in range(x_time_s.shape[0]):
+                gt = x_time_s[batch_id] >= cc[batch_id]
                 gts.append(gt)
             gts = torch.stack(gts, dim=0)
             K = torch.sum(gts, dim=1)
 
-            # Index of kept tokens
-            k_keep = max(1, min(int(K.max().item()), x_time.shape[1]))
-            index_token = torch.topk(x_time, k=k_keep, dim=1, largest=True, sorted=False)[1]
+            # Index of kept tokens (with minimum retention floor for sparse challenge scenes)
+            min_k = max(1, int(x_time_s.shape[1] * self.stca_min_keep_ratio))
+            k_keep = max(min_k, min(int(K.max().item()), x_time_s.shape[1]))
+            index_token = torch.topk(x_time_s, k=k_keep, dim=1, largest=True, sorted=False)[1]
             index_token.requires_grad_(False)
             # Information-Prioritized Local Sorting
             indices = torch.argsort(x_time2.squeeze(1).gather(dim=1, index=index_token), dim=1)
@@ -261,6 +308,14 @@ class RNNDetector(BaseDetector):
             x_time = x_time.unsqueeze(1).view(B, C, H, W)
             x_time = self.index_down(x_time)
             B, C, H, W = x_time.shape
+        if hf_s8 is not None:
+            if self.stem_stride_4 and self.hf_s8_gate is not None:
+                hf_feat = self.hf_proj(hf_s8)
+                s2_feat = output[2]
+                gate = torch.sigmoid(self.hf_s8_gate(torch.cat([s2_feat, hf_feat], dim=1)))
+                output[2] = s2_feat + hf_feat * gate
+            else:
+                output[0] = hf_s8
         return output, states
 
 class RNNDetectorStage(nn.Module):
@@ -275,7 +330,8 @@ class RNNDetectorStage(nn.Module):
                  use_checkpoint=None,
                  dims = None,
                  dpr = None,
-                 stage_cfg=None): #: DictConfig):
+                 stage_cfg=None,
+                 scmm_pool_hw=None): #: DictConfig):
         super().__init__()
         self.num_layers = len(depths)
         self.dims = dims
@@ -344,6 +400,7 @@ class RNNDetectorStage(nn.Module):
                     mlp_act_layer=mlp_act_layer,
                     mlp_drop_rate=mlp_drop_rate,
                     gmlp=gmlp,
+                    scmm_pool_hw=scmm_pool_hw,
                     )
 
         ##### LSTM config #####
@@ -406,6 +463,7 @@ class RNNDetectorStage(nn.Module):
         mlp_act_layer=nn.GELU,
         mlp_drop_rate=0.0,
         gmlp=False,
+        scmm_pool_hw=None,
         **kwargs,
     ):
         # if channel first, then Norm and Output are both channel_first
@@ -454,6 +512,7 @@ class RNNDetectorStage(nn.Module):
                     mlp_drop_rate=mlp_drop_rate,
                     gmlp=gmlp,
                     use_checkpoint=use_checkpoint,
+                    scmm_pool_hw=scmm_pool_hw,
                 ))
         
         return nn.Sequential(OrderedDict(

@@ -32,19 +32,31 @@ def dynamically_modify_train_config(config: DictConfig):
                 use_hr_folding = bool(hr_folding_cfg is not None and hr_folding_cfg.get('enable', False))
 
                 if use_hr_folding:
-                    fold_factor = int(hr_folding_cfg.get('fold_factor', 2))
-                    assert fold_factor == 2, f'{fold_factor=}'
-                    multiple_of = 32 * partition_split_32 * fold_factor
-                    mdl_hw = _get_modified_hw_multiple_of(hw=dataset_hw, multiple_of=multiple_of)
-                    backbone_cfg.in_res_hw = mdl_hw
-                    folded_hw = tuple(x // fold_factor for x in mdl_hw)
-                    backbone_cfg.resolution_hw = list(folded_hw)
-                    attention_cfg = backbone_cfg.stage.attention
-                    partition_size = tuple(x // (32 * partition_split_32) for x in folded_hw)
-                    assert (folded_hw[0] // 32) % partition_size[0] == 0, f'{folded_hw[0]=}, {partition_size[0]=}'
-                    assert (folded_hw[1] // 32) % partition_size[1] == 0, f'{folded_hw[1]=}, {partition_size[1]=}'
-                    print(f'Set {backbone_name} HR folding: in_res_hw={mdl_hw}, folded_hw={folded_hw}, partition_size={partition_size}')
-                    attention_cfg.partition_size = partition_size
+                    if bool(hr_folding_cfg.get('stem_stride_4', False)):
+                        multiple_of = 32 * partition_split_32
+                        mdl_hw = _get_modified_hw_multiple_of(hw=dataset_hw, multiple_of=multiple_of)
+                        backbone_cfg.in_res_hw = mdl_hw
+                        backbone_cfg.resolution_hw = list(mdl_hw)
+                        attention_cfg = backbone_cfg.stage.attention
+                        partition_size = tuple(x // (32 * partition_split_32) for x in mdl_hw)
+                        assert (mdl_hw[0] // 32) % partition_size[0] == 0, f'{mdl_hw[0]=}, {partition_size[0]=}'
+                        assert (mdl_hw[1] // 32) % partition_size[1] == 0, f'{mdl_hw[1]=}, {partition_size[1]=}'
+                        print(f'Set {backbone_name} ST-Haar full-scale: in_res_hw={mdl_hw}, partition_size={partition_size}')
+                        attention_cfg.partition_size = partition_size
+                    else:
+                        fold_factor = int(hr_folding_cfg.get('fold_factor', 2))
+                        assert fold_factor == 2, f'{fold_factor=}'
+                        multiple_of = 32 * partition_split_32 * fold_factor
+                        mdl_hw = _get_modified_hw_multiple_of(hw=dataset_hw, multiple_of=multiple_of)
+                        backbone_cfg.in_res_hw = mdl_hw
+                        folded_hw = tuple(x // fold_factor for x in mdl_hw)
+                        backbone_cfg.resolution_hw = list(folded_hw)
+                        attention_cfg = backbone_cfg.stage.attention
+                        partition_size = tuple(x // (32 * partition_split_32) for x in folded_hw)
+                        assert (folded_hw[0] // 32) % partition_size[0] == 0, f'{folded_hw[0]=}, {partition_size[0]=}'
+                        assert (folded_hw[1] // 32) % partition_size[1] == 0, f'{folded_hw[1]=}, {partition_size[1]=}'
+                        print(f'Set {backbone_name} HR folding: in_res_hw={mdl_hw}, folded_hw={folded_hw}, partition_size={partition_size}')
+                        attention_cfg.partition_size = partition_size
                 else:
                     multiple_of = 32 * partition_split_32
                     mdl_hw = _get_modified_hw_multiple_of(hw=dataset_hw, multiple_of=multiple_of)

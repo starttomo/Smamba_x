@@ -5,6 +5,7 @@ from typing import Dict, Optional, Tuple
 
 import torch as th
 import torch.nn as nn
+import torch.utils.checkpoint as cp
 
 try:
     from torch import compile as th_compile
@@ -137,3 +138,84 @@ class YOLOPAFPN(nn.Module):
 
         outputs = (pan_out2, pan_out1, pan_out0)
         return outputs
+
+
+class HRRestorePAFPN(YOLOPAFPN):
+    """Sub-pixel stride-8 restoration PAFPN for 720p folded SMamba backbones.
+
+    Runs standard YOLOPAFPN over Stages [2, 3, 4] (strides [16, 32, 64]), then
+    expands the finest PAN feature via PixelShuffle(2) to stride=8 (96x160) and
+    fuses Stage 1 features with gated high-frequency Haar details (output[0]).
+    """
+
+    def __init__(
+        self,
+        depth: float = 1.0,
+        in_stages: Tuple[int, ...] = (1, 2, 3, 4),
+        in_channels: Tuple[int, ...] = (64, 128, 256, 512),
+        depthwise: bool = False,
+        act: str = "silu",
+        compile_cfg: Optional[Dict] = None,
+    ):
+        assert len(in_stages) == 4 and len(in_channels) == 4, (
+            f"HRRestorePAFPN expects 4 stages/channels, got {in_stages}, {in_channels}"
+        )
+        super().__init__(
+            depth=depth,
+            in_stages=in_stages[1:],
+            in_channels=in_channels[1:],
+            depthwise=depthwise,
+            act=act,
+            compile_cfg=compile_cfg,
+        )
+        self.p2_stage = in_stages[0]
+        p2_ch = in_channels[0]
+        p3_ch = in_channels[1]
+
+        self.ps_expand = BaseConv(p3_ch, p2_ch * 4, ksize=1, stride=1, act=act)
+        self.pixel_shuffle = nn.PixelShuffle(2)
+        self.hf_gate = nn.Sequential(
+            nn.Conv2d(p2_ch * 2, p2_ch, kernel_size=1, bias=False),
+            nn.GroupNorm(8, p2_ch),
+            nn.SiLU(inplace=True),
+            nn.Conv2d(p2_ch, p2_ch, kernel_size=1),
+            nn.Sigmoid(),
+        )
+        self.C3_p2 = CSPLayer(
+            2 * p2_ch,
+            p2_ch,
+            round(3 * depth),
+            False,
+            depthwise=depthwise,
+            act=act,
+        )
+
+    def _restore_p2(
+        self,
+        pan_out2: th.Tensor,
+        x_s1: th.Tensor,
+        hf_s8: Optional[th.Tensor],
+    ) -> th.Tensor:
+        up_p2 = self.pixel_shuffle(self.ps_expand(pan_out2))
+        if hf_s8 is not None:
+            gate = self.hf_gate(th.cat([up_p2, x_s1], dim=1))
+            s1_fused = x_s1 + hf_s8 * gate
+        else:
+            s1_fused = x_s1
+        return self.C3_p2(th.cat([up_p2, s1_fused], dim=1))
+
+    def forward(self, input: BackboneFeatures):
+        pan_out2, pan_out1, pan_out0 = super().forward(input)
+        x_s1 = input[self.p2_stage]
+        hf_s8 = input.get(0, None)
+        if self.training:
+            pan_p2 = cp.checkpoint(
+                self._restore_p2,
+                pan_out2,
+                x_s1,
+                hf_s8,
+                use_reentrant=False,
+            )
+        else:
+            pan_p2 = self._restore_p2(pan_out2, x_s1, hf_s8)
+        return (pan_p2, pan_out2, pan_out1, pan_out0)

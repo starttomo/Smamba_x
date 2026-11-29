@@ -19,11 +19,19 @@ model:
     gaussian_kernel: 5
     factor: 1.2
     resolution_hw: [384, 640]
+    checkpoint_stages: []
+    scmm_pool_hw: null
+    stca_log_compress: False
+    stca_min_keep_ratio: 0.0
     hr_folding:
       enable: False
+      mode: 'haar'
+      stem_stride_4: False
       fold_factor: 2
       hidden_chans: 64
       channel_layout: 'p2_t10'
+      return_hf_detail: False
+      hf_out_chans: 64
     stem:
       patch_size: 4
     stage:

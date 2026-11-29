@@ -129,6 +129,7 @@ def main(config: DictConfig):
         precision=config.training.precision,
         max_epochs=config.training.max_epochs,
         max_steps=config.training.max_steps,
+        accumulate_grad_batches=config.training.get('accumulate_grad_batches', 1),
         strategy=strategy,
         sync_batchnorm=False if strategy is None else True,
         move_metrics_to_cpu=False,

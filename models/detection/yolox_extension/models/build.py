@@ -2,7 +2,7 @@ from typing import Tuple
 
 from omegaconf import OmegaConf, DictConfig
 
-from .yolo_pafpn import YOLOPAFPN
+from .yolo_pafpn import YOLOPAFPN, HRRestorePAFPN
 from ...yolox.models.yolo_head import YOLOXHead
 
 
@@ -25,4 +25,8 @@ def build_yolox_fpn(fpn_cfg: DictConfig, in_channels: Tuple[int, ...]):
         compile_cfg = fpn_cfg_dict.pop('compile', None)
         fpn_cfg_dict.update({"compile_cfg": compile_cfg})
         return YOLOPAFPN(**fpn_cfg_dict)
+    if fpn_name in {'HRRestorePAFPN', 'hr_restore_pafpn'}:
+        compile_cfg = fpn_cfg_dict.pop('compile', None)
+        fpn_cfg_dict.update({"compile_cfg": compile_cfg})
+        return HRRestorePAFPN(**fpn_cfg_dict)
     raise NotImplementedError

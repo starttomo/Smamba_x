@@ -1070,6 +1070,7 @@ class SCMM(nn.Module):
         # =============================
         use_checkpoint: bool = False,
         post_norm: bool = False,
+        scmm_pool_hw: Optional[Any] = None,
         **kwargs,
     ):
         super().__init__()
@@ -1080,9 +1081,10 @@ class SCMM(nn.Module):
         self.gci_branch = mlp_ratio > 0
         self.use_checkpoint = use_checkpoint
         self.post_norm = post_norm
+        self.scmm_pool_hw = tuple(int(v) for v in scmm_pool_hw) if scmm_pool_hw is not None else None
 
         hidden_dim = self.dims[idx]
-        hidden_dim2 = self.spas[idx-2]
+        hidden_dim2 = (self.scmm_pool_hw[0] * self.scmm_pool_hw[1]) if self.scmm_pool_hw is not None else self.spas[idx-2]
 
         if self.ssm_branch:
             self.norm = norm_layer(hidden_dim)
@@ -1144,15 +1146,30 @@ class SCMM(nn.Module):
             if self.post_norm:
                 x = x + self.drop_path(self.norm2(self.mlp(x))) # FFN
             else:
-                xx = self.op2(self.norm2(x), index_token, indices) + self.conv(x)
+                x_n2 = self.norm2(x)
+                if self.scmm_pool_hw is not None:
+                    ph, pw = self.scmm_pool_hw
+                    x_p = F.adaptive_avg_pool2d(x_n2, (ph, pw))
+                    pool_idx = torch.arange(ph * pw, device=x.device, dtype=torch.long).view(1, 1, ph * pw).expand(x.shape[0], 1, ph * pw)
+                    cm_p = self.op2(x_p, pool_idx, None)
+                    cm = F.interpolate(cm_p.float(), size=x.shape[-2:], mode='bilinear', align_corners=False).to(x.dtype)
+                    xx = cm + self.conv(x)
+                else:
+                    xx = self.op2(x_n2, index_token, indices) + self.conv(x)
                 xx = xx * self.ca(xx)
                 x = x + self.drop_path(xx)
         return (x, index_token, indices)
 
+    def _forward_x(self, x: torch.Tensor, index_token: torch.Tensor, indices: torch.Tensor):
+        return self._forward((x, index_token, indices))[0]
+
     def forward(self, input: torch.Tensor):
         x, index_token, indices = input
-        if self.use_checkpoint:
-            return checkpoint.checkpoint(self._forward, x)
+        if self.use_checkpoint and self.training and x.requires_grad:
+            out_x = checkpoint.checkpoint(
+                self._forward_x, x, index_token, indices, use_reentrant=False
+            )
+            return (out_x, index_token, indices)
         else:
             return self._forward((x, index_token, indices))
 
@@ -1253,10 +1270,16 @@ class SSM(nn.Module):
                 x = x + self.drop_path(xx)
         return (x, index_token, indices)
 
+    def _forward_x(self, x: torch.Tensor, index_token: torch.Tensor, indices: torch.Tensor):
+        return self._forward((x, index_token, indices))[0]
+
     def forward(self, input: torch.Tensor):
         x, index_token, indices = input
-        if self.use_checkpoint:
-            return checkpoint.checkpoint(self._forward, x)
+        if self.use_checkpoint and self.training and x.requires_grad:
+            out_x = checkpoint.checkpoint(
+                self._forward_x, x, index_token, indices, use_reentrant=False
+            )
+            return (out_x, index_token, indices)
         else:
             return self._forward((x, index_token, indices))
 
