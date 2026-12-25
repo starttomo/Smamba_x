@@ -34,7 +34,13 @@ Zero algorithm hyperparameters are overridden on the CLI. Every launch writes `$
 - `exp2_v33_polarity.yaml`: `exp1` + **ONLY** `anti_flicker_gate=True (tau=0.35)`.
 - `exp3_v33_full.yaml`: `exp2` + **ONLY** `stca_winsorize_q=0.95`.
 
-## 4. Directory Taxonomy
+## 4. Offline Evaluation (`eval_and_bench/v3_3/eval_24seq_v3_3.py`)
+
+- Reports fixed-step `overall / challenge / normal` metrics, 6-class AP, and all 24 `per_seq` breakdowns (`challenge.per_seq` + `normal.per_seq`).
+- Includes an isolated single-buffer `BS=1` GPU forward latency & peak VRAM benchmark (`baseline_allocated_mib`, `warmup=20`, `measured=100`, `scope="model_forward_only_excl_dataloader"`, releasing `BS=6` eval tensors beforehand).
+- Supports optional `--save_preds <path>` (default `None`) to export raw COCO `dt` predictions JSON.
+
+## 5. Directory Taxonomy
 
 ```text
 modified/
@@ -43,8 +49,10 @@ modified/
 ├── archive_configs/           # Archived legacy PEOD YAMLs (hr_haar_v1..v3_3)
 ├── run_haar/                  # Legacy versioned training launchers
 ├── eval_and_bench/            # Versioned evaluation & profiling scripts
+│   └── v3_3/eval_24seq_v3_3.py
 ├── audits/
 │   ├── p0_rigor_audit/        # Step 1 audit (dev_stat_list.txt + JSON)
-│   └── p0_rigor_v2/           # Regression check + P0-1..P0-4 scientific controls
+│   ├── p0_rigor_v2/           # Regression check + P0-1..P0-4 scientific controls
+│   └── p0_spectral_rel/       # Reliability-guided STCA 2x2 & spectral proxy controls
 └── archive_logs/              # Archived training logs & Hydra snapshots (gitignored)
 ```
