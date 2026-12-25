@@ -1,0 +1,13 @@
+# train-only dev_stat sequences (0 overlap with 24 official test/val sequences)
+# 5 Challenge (from train/challenge 001..033)
+train/sequence_003 challenge
+train/sequence_012 challenge
+train/sequence_015 challenge
+train/sequence_014 challenge
+train/sequence_029 challenge
+# 5 Normal (from train/normal 054..097)
+train/sequence_058 normal
+train/sequence_066 normal
+train/sequence_075 normal
+train/sequence_084 normal
+train/sequence_093 normal

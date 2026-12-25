@@ -1,3 +1,5 @@
+from typing import Optional
+
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -198,21 +200,34 @@ class STHaarFolding(nn.Module):
         channel_layout: str = "p2_t10",
         return_hf_detail: bool = True,
         hf_out_chans: int = 128,
+        ll_norm_mode: str = "mean_active",
+        anti_flicker_gate: bool = False,
+        anti_flicker_tau: float = 0.35,
     ):
         super().__init__()
         assert in_chans % 2 == 0, f"Expected even in_chans, got {in_chans}"
         assert channel_layout in ("p2_t10", "t10_p2"), f"Unsupported layout: {channel_layout}"
         assert hidden_chans % 8 == 0
         assert hf_out_chans % 8 == 0
+        assert ll_norm_mode in ("mean_active", "sqrt_damped"), f"Unsupported ll_norm_mode: {ll_norm_mode}"
 
         self.in_chans = in_chans
         self.out_chans = out_chans
         self.channel_layout = channel_layout
         self.return_hf_detail = return_hf_detail
+        self.ll_norm_mode = ll_norm_mode
+        self.anti_flicker_gate = bool(anti_flicker_gate)
+        self.anti_flicker_tau = float(anti_flicker_tau)
+        assert self.anti_flicker_tau > 0.0, f"anti_flicker_tau must be > 0, got {self.anti_flicker_tau}"
 
         # Only suppress spatio-temporally isolated impulse noise; gently boost coherent HF edges
         self.noise_alpha = nn.Parameter(torch.zeros(1, in_chans, 1, 1))
         self.edge_beta = nn.Parameter(torch.full((1, in_chans, 1, 1), -2.0))
+        if self.anti_flicker_gate:
+            # strength = 0.25 + 2.25 * sigmoid(flicker_logit) in [0.25, 2.5]; init logit=-ln(2) => strength=1.0
+            self.flicker_logit = nn.Parameter(torch.tensor(-0.69314718, dtype=torch.float32))
+        else:
+            self.flicker_logit = None
 
         self.fuse = nn.Sequential(
             nn.Conv2d(4 * in_chans, hidden_chans, kernel_size=1, bias=False),
@@ -246,6 +261,35 @@ class STHaarFolding(nn.Module):
             w = torch.stack([bins, bins], dim=1).reshape(-1)
         self.register_buffer("time_weights", w.view(1, in_chans, 1, 1), persistent=False)
 
+    @torch.no_grad()
+    def _compute_flicker_s2(self, x: torch.Tensor) -> torch.Tensor:
+        B, C, H, W = x.shape
+        n_bins = C // 2
+        xf = x.float()
+        if self.channel_layout == "p2_t10":
+            a_t = xf[:, :n_bins, :, :]
+            b_t = xf[:, n_bins:, :, :]
+        else:
+            a_t = xf[:, 0::2, :, :]
+            b_t = xf[:, 1::2, :, :]
+        diff_t = a_t - b_t
+        flips = torch.zeros((B, 1, H, W), dtype=torch.float32, device=x.device)
+        prev_sign = torch.zeros((B, 1, H, W), dtype=torch.int8, device=x.device)
+        for t in range(n_bins):
+            cur_sign = torch.sign(diff_t[:, t : t + 1, :, :]).to(torch.int8)
+            flips += ((cur_sign != 0) & (prev_sign != 0) & (cur_sign != prev_sign)).to(torch.float32)
+            nz = cur_sign != 0
+            prev_sign = torch.where(nz, cur_sign, prev_sign)
+        f_flip = flips / float(max(n_bins - 1, 1))
+        px_sum = xf.sum(dim=1, keepdim=True)
+        g_raw = (f_flip * f_flip) * torch.log1p(F.relu(px_sum))
+        return F.avg_pool2d(g_raw, kernel_size=2, stride=2)
+
+    def _compute_w_clean(self, g_s2: torch.Tensor, flicker_logit: torch.Tensor) -> torch.Tensor:
+        strength = 0.25 + 2.25 * torch.sigmoid(flicker_logit.float())
+        ratio = g_s2.float() / self.anti_flicker_tau
+        return 1.0 / (1.0 + strength * (ratio * ratio))
+
     def _gate_and_fuse(
         self,
         ll_raw: torch.Tensor,
@@ -256,9 +300,17 @@ class STHaarFolding(nn.Module):
         coherent_edge: torch.Tensor,
         noise_alpha: torch.Tensor,
         edge_beta: torch.Tensor,
+        g_s2: Optional[torch.Tensor] = None,
+        flicker_logit: Optional[torch.Tensor] = None,
     ) -> torch.Tensor:
         denoise_gate = (1.0 - torch.sigmoid(noise_alpha) * st_isolated).clamp(min=0.0)
-        hf_scale = denoise_gate * (1.0 + torch.sigmoid(edge_beta) * coherent_edge)
+        if g_s2 is not None and flicker_logit is not None:
+            w_clean = self._compute_w_clean(g_s2, flicker_logit).to(dtype=lh.dtype)
+            coherent_edge_eff = coherent_edge * w_clean
+        else:
+            coherent_edge_eff = coherent_edge
+        hf_scale = denoise_gate * (1.0 + torch.sigmoid(edge_beta) * coherent_edge_eff)
+        # Main LL branch is strictly untouched by anti_flicker_gate
         ll_norm = ll_raw * denoise_gate
         subbands = torch.cat(
             [ll_norm, lh * hf_scale, hl * hf_scale, hh * hf_scale],
@@ -275,9 +327,16 @@ class STHaarFolding(nn.Module):
         coherent_edge: torch.Tensor,
         noise_alpha: torch.Tensor,
         edge_beta: torch.Tensor,
+        g_s2: Optional[torch.Tensor] = None,
+        flicker_logit: Optional[torch.Tensor] = None,
     ) -> torch.Tensor:
         denoise_gate = (1.0 - torch.sigmoid(noise_alpha) * st_isolated).clamp(min=0.0)
-        hf_scale = denoise_gate * (1.0 + torch.sigmoid(edge_beta) * coherent_edge)
+        if g_s2 is not None and flicker_logit is not None:
+            w_clean = self._compute_w_clean(g_s2, flicker_logit).to(dtype=lh.dtype)
+            coherent_edge_eff = coherent_edge * w_clean
+            hf_scale = denoise_gate * (1.0 + torch.sigmoid(edge_beta) * coherent_edge_eff) * w_clean
+        else:
+            hf_scale = denoise_gate * (1.0 + torch.sigmoid(edge_beta) * coherent_edge)
         hf_in = torch.cat([lh * hf_scale, hl * hf_scale, hh * hf_scale], dim=1)
         return self.hf_encoder(hf_in)
 
@@ -316,7 +375,10 @@ class STHaarFolding(nn.Module):
             )
             single_px = (n_any <= 1.0).to(x.dtype)
             impulse_ratio = (hh.abs() / (ll.abs() + 1e-3)).clamp(0.0, 1.0)
-            ll_raw = s / n_cell.clamp(min=1.0)
+            if self.ll_norm_mode == "sqrt_damped":
+                ll_raw = 0.5 * s / n_cell.clamp(min=1.0).sqrt()
+            else:
+                ll_raw = s / n_cell.clamp(min=1.0)
 
             # Cross-bin temporal continuity (allow 3x3 spatial tolerance between adjacent bins)
             s_act = (s > 0).to(x.dtype)
@@ -349,18 +411,34 @@ class STHaarFolding(nn.Module):
                 st_isolated = st_isolated.to(amp_dtype)
                 coherent_edge = coherent_edge.to(amp_dtype)
 
+        g_s2 = self._compute_flicker_s2(x) if self.anti_flicker_gate else None
+
         if self.training:
-            feat_folded = cp.checkpoint(
-                self._gate_and_fuse,
-                ll_raw, lh, hl, hh, st_isolated, coherent_edge,
-                self.noise_alpha, self.edge_beta,
-                use_reentrant=False,
-            )
+            if self.anti_flicker_gate:
+                feat_folded = cp.checkpoint(
+                    self._gate_and_fuse,
+                    ll_raw, lh, hl, hh, st_isolated, coherent_edge,
+                    self.noise_alpha, self.edge_beta, g_s2, self.flicker_logit,
+                    use_reentrant=False,
+                )
+            else:
+                feat_folded = cp.checkpoint(
+                    self._gate_and_fuse,
+                    ll_raw, lh, hl, hh, st_isolated, coherent_edge,
+                    self.noise_alpha, self.edge_beta,
+                    use_reentrant=False,
+                )
         else:
-            feat_folded = self._gate_and_fuse(
-                ll_raw, lh, hl, hh, st_isolated, coherent_edge,
-                self.noise_alpha, self.edge_beta,
-            )
+            if self.anti_flicker_gate:
+                feat_folded = self._gate_and_fuse(
+                    ll_raw, lh, hl, hh, st_isolated, coherent_edge,
+                    self.noise_alpha, self.edge_beta, g_s2, self.flicker_logit,
+                )
+            else:
+                feat_folded = self._gate_and_fuse(
+                    ll_raw, lh, hl, hh, st_isolated, coherent_edge,
+                    self.noise_alpha, self.edge_beta,
+                )
 
         with torch.no_grad():
             denoise_gate = (1.0 - torch.sigmoid(self.noise_alpha) * st_isolated).clamp(min=0.0)
@@ -370,17 +448,31 @@ class STHaarFolding(nn.Module):
 
         if self.return_hf_detail:
             if self.training:
-                hf_s8 = cp.checkpoint(
-                    self._encode_hf,
-                    lh, hl, hh, st_isolated, coherent_edge,
-                    self.noise_alpha, self.edge_beta,
-                    use_reentrant=False,
-                )
+                if self.anti_flicker_gate:
+                    hf_s8 = cp.checkpoint(
+                        self._encode_hf,
+                        lh, hl, hh, st_isolated, coherent_edge,
+                        self.noise_alpha, self.edge_beta, g_s2, self.flicker_logit,
+                        use_reentrant=False,
+                    )
+                else:
+                    hf_s8 = cp.checkpoint(
+                        self._encode_hf,
+                        lh, hl, hh, st_isolated, coherent_edge,
+                        self.noise_alpha, self.edge_beta,
+                        use_reentrant=False,
+                    )
             else:
-                hf_s8 = self._encode_hf(
-                    lh, hl, hh, st_isolated, coherent_edge,
-                    self.noise_alpha, self.edge_beta,
-                )
+                if self.anti_flicker_gate:
+                    hf_s8 = self._encode_hf(
+                        lh, hl, hh, st_isolated, coherent_edge,
+                        self.noise_alpha, self.edge_beta, g_s2, self.flicker_logit,
+                    )
+                else:
+                    hf_s8 = self._encode_hf(
+                        lh, hl, hh, st_isolated, coherent_edge,
+                        self.noise_alpha, self.edge_beta,
+                    )
             return feat_folded, x_time_folded, hf_s8
 
         return feat_folded, x_time_folded

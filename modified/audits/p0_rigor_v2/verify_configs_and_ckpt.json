@@ -1,0 +1,198 @@
+{
+  "shared_fields_checked": 39,
+  "shared_fields_identical": true,
+  "diff_table": {
+    "exp0_official": {
+      "enable": false,
+      "stem_stride_4": false,
+      "return_hf_detail": false,
+      "ll_norm_mode": null,
+      "anti_flicker_gate": false,
+      "anti_flicker_tau": 0.35,
+      "stca_min_keep_ratio": 0.0,
+      "stca_winsorize_q": null,
+      "stca_fix_p2_t10": false
+    },
+    "exp0_fix_p2t10": {
+      "enable": false,
+      "stem_stride_4": false,
+      "return_hf_detail": false,
+      "ll_norm_mode": null,
+      "anti_flicker_gate": false,
+      "anti_flicker_tau": 0.35,
+      "stca_min_keep_ratio": 0.0,
+      "stca_winsorize_q": null,
+      "stca_fix_p2_t10": true
+    },
+    "exp1_v32_clean": {
+      "enable": true,
+      "stem_stride_4": true,
+      "return_hf_detail": true,
+      "ll_norm_mode": "sqrt_damped",
+      "anti_flicker_gate": false,
+      "anti_flicker_tau": 0.35,
+      "stca_min_keep_ratio": 0.1,
+      "stca_winsorize_q": null,
+      "stca_fix_p2_t10": false
+    },
+    "exp2_v33_polarity": {
+      "enable": true,
+      "stem_stride_4": true,
+      "return_hf_detail": true,
+      "ll_norm_mode": "sqrt_damped",
+      "anti_flicker_gate": true,
+      "anti_flicker_tau": 0.35,
+      "stca_min_keep_ratio": 0.1,
+      "stca_winsorize_q": null,
+      "stca_fix_p2_t10": false
+    },
+    "exp3_v33_full": {
+      "enable": true,
+      "stem_stride_4": true,
+      "return_hf_detail": true,
+      "ll_norm_mode": "sqrt_damped",
+      "anti_flicker_gate": true,
+      "anti_flicker_tau": 0.35,
+      "stca_min_keep_ratio": 0.1,
+      "stca_winsorize_q": 0.95,
+      "stca_fix_p2_t10": false
+    }
+  },
+  "forward_report": {
+    "exp0_official": {
+      "params": 24054929,
+      "patch_embed_shape": [
+        1,
+        64,
+        184,
+        320
+      ],
+      "x_time_s1_shape": [
+        1,
+        1,
+        184,
+        320
+      ],
+      "hf_s8_shape": null,
+      "stca_cc_s1": 52.932518005371094,
+      "polA_xtime_mean": 60.0,
+      "polB_xtime_mean": 160.0,
+      "polB_over_polA": 2.6666666666666665,
+      "hf_s8_glare_abs_mean": null,
+      "all_finite": true
+    },
+    "exp0_fix_p2t10": {
+      "params": 24054929,
+      "patch_embed_shape": [
+        1,
+        64,
+        184,
+        320
+      ],
+      "x_time_s1_shape": [
+        1,
+        1,
+        184,
+        320
+      ],
+      "hf_s8_shape": null,
+      "stca_cc_s1": 52.932525634765625,
+      "polA_xtime_mean": 110.0,
+      "polB_xtime_mean": 110.0,
+      "polB_over_polA": 1.0,
+      "hf_s8_glare_abs_mean": null,
+      "all_finite": true
+    },
+    "exp1_v32_clean": {
+      "params": 24150221,
+      "patch_embed_shape": [
+        1,
+        64,
+        184,
+        320
+      ],
+      "x_time_s1_shape": [
+        1,
+        1,
+        184,
+        320
+      ],
+      "hf_s8_shape": [
+        1,
+        128,
+        92,
+        160
+      ],
+      "stca_cc_s1": 19.802989959716797,
+      "polA_xtime_mean": 110.0,
+      "polB_xtime_mean": 110.0,
+      "polB_over_polA": 1.0,
+      "hf_s8_glare_abs_mean": 6.185248374938965,
+      "all_finite": true
+    },
+    "exp2_v33_polarity": {
+      "params": 24150222,
+      "patch_embed_shape": [
+        1,
+        64,
+        184,
+        320
+      ],
+      "x_time_s1_shape": [
+        1,
+        1,
+        184,
+        320
+      ],
+      "hf_s8_shape": [
+        1,
+        128,
+        92,
+        160
+      ],
+      "stca_cc_s1": 19.802989959716797,
+      "polA_xtime_mean": 110.0,
+      "polB_xtime_mean": 110.0,
+      "polB_over_polA": 1.0,
+      "hf_s8_glare_abs_mean": 6.155856609344482,
+      "w_clean_glare_mean": 0.014111432246863842,
+      "w_clean_norm_mean": 1.0,
+      "all_finite": true
+    },
+    "exp3_v33_full": {
+      "params": 24150222,
+      "patch_embed_shape": [
+        1,
+        64,
+        184,
+        320
+      ],
+      "x_time_s1_shape": [
+        1,
+        1,
+        184,
+        320
+      ],
+      "hf_s8_shape": [
+        1,
+        128,
+        92,
+        160
+      ],
+      "stca_cc_s1": 17.30134391784668,
+      "polA_xtime_mean": 110.0,
+      "polB_xtime_mean": 110.0,
+      "polB_over_polA": 1.0,
+      "hf_s8_glare_abs_mean": 5.958576202392578,
+      "all_finite": true
+    }
+  },
+  "strict_ckpt_load": {
+    "ckpt": "/root/autodl-tmp/runs/v3_2_clean_20k/final_step_020000.ckpt",
+    "exp": "exp1_v32_clean",
+    "strict": true,
+    "missing": 0,
+    "unexpected": 0,
+    "global_step": 20000
+  }
+}

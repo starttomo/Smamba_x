@@ -1,0 +1,102 @@
+{
+  "meta": {
+    "train_seqs": 97,
+    "val_seqs": 24,
+    "cross_split_seq_pairs": 2328,
+    "train_sampled_frames": 291,
+    "val_sampled_frames": 72,
+    "elapsed_sec": 79.7321105003357
+  },
+  "exact_h5_bytes_and_shape_collisions": [],
+  "exact_timestamps_collisions": [],
+  "exact_nframes_and_duration_collisions": [],
+  "exact_frame_md5_collisions": [],
+  "cos_sim_summary": {
+    "max": 0.8905469179153442,
+    "p99": 0.705737590193749,
+    "p95": 0.6074674308300019,
+    "median": 0.2952849566936493,
+    "n_ge_095": 0,
+    "n_ge_098": 0,
+    "n_ge_099": 0
+  },
+  "top_5_seq_pairs": [
+    {
+      "val": "val/sequence_021[f592]",
+      "train": "train/sequence_048[f809]",
+      "cosine": 0.8905469179153442
+    },
+    {
+      "val": "val/sequence_013[f199]",
+      "train": "train/sequence_055[f0]",
+      "cosine": 0.8470959663391113
+    },
+    {
+      "val": "val/sequence_013[f199]",
+      "train": "train/sequence_064[f0]",
+      "cosine": 0.842476487159729
+    },
+    {
+      "val": "val/sequence_013[f199]",
+      "train": "train/sequence_063[f413]",
+      "cosine": 0.8369061946868896
+    },
+    {
+      "val": "val/sequence_019[f435]",
+      "train": "train/sequence_063[f207]",
+      "cosine": 0.8354196548461914
+    }
+  ],
+  "top_10_frame_pairs": [
+    {
+      "val": "val/sequence_021[f592]",
+      "train": "train/sequence_048[f809]",
+      "cosine": 0.8905469179153442
+    },
+    {
+      "val": "val/sequence_013[f199]",
+      "train": "train/sequence_055[f0]",
+      "cosine": 0.8470959663391113
+    },
+    {
+      "val": "val/sequence_021[f296]",
+      "train": "train/sequence_048[f405]",
+      "cosine": 0.8438512682914734
+    },
+    {
+      "val": "val/sequence_013[f199]",
+      "train": "train/sequence_064[f0]",
+      "cosine": 0.842476487159729
+    },
+    {
+      "val": "val/sequence_013[f199]",
+      "train": "train/sequence_063[f413]",
+      "cosine": 0.8369061946868896
+    },
+    {
+      "val": "val/sequence_019[f435]",
+      "train": "train/sequence_063[f207]",
+      "cosine": 0.8354196548461914
+    },
+    {
+      "val": "val/sequence_016[f205]",
+      "train": "train/sequence_063[f413]",
+      "cosine": 0.8285413384437561
+    },
+    {
+      "val": "val/sequence_016[f205]",
+      "train": "train/sequence_064[f0]",
+      "cosine": 0.8186575174331665
+    },
+    {
+      "val": "val/sequence_013[f199]",
+      "train": "train/sequence_054[f0]",
+      "cosine": 0.8149698376655579
+    },
+    {
+      "val": "val/sequence_013[f199]",
+      "train": "train/sequence_055[f933]",
+      "cosine": 0.8113812208175659
+    }
+  ]
+}

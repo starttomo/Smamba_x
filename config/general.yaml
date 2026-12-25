@@ -8,6 +8,7 @@ training:
   max_steps: 400000
   learning_rate: 0.0002
   weight_decay: 0
+  sync_batchnorm: "auto"
   gradient_clip_val: 1.0
   limit_train_batches: 1.0
   lr_scheduler:

@@ -129,25 +129,36 @@ def get_weighted_random_sampler(dataset: CustomConcatDataset) -> WeightedRandomS
         for label in label_list:
             class_ids_numpy = np.asarray(label.class_id.numpy(), dtype='int32')
             class_ids_seq.append(class_ids_numpy)
-        class_ids_seq, counts_seq = np.unique(np.concatenate(class_ids_seq), return_counts=True)
-        for class_id, count in zip(class_ids_seq, counts_seq):
-            class2count[class_id] = class2count.get(class_id, 0) + count
+        if len(class_ids_seq) > 0:
+            class_ids_seq, counts_seq = np.unique(np.concatenate(class_ids_seq), return_counts=True)
+            for class_id, count in zip(class_ids_seq, counts_seq):
+                class2count[int(class_id)] = class2count.get(int(class_id), 0) + int(count)
+        else:
+            class_ids_seq = np.empty((0,), dtype='int32')
+            counts_seq = np.empty((0,), dtype='int32')
         classandcount_list.append(ClassAndCount(class_ids=class_ids_seq, counts=counts_seq))
     dataset.load_everything()
 
-    class2weight = {}
-    for class_id, count in class2count.items():
-        count = max(count, 1)
-        class2weight[class_id] = 1 / count
-
-    weights = []
+    max_count = max(class2count.values()) if len(class2count) > 0 else 1
+    class2weight = {
+        cid: float(min(np.sqrt(max_count / max(cnt, 1)), 8.0))
+        for cid, cnt in class2count.items()
+    }
+    print(f'[WeightedSampler] class2count={dict(sorted(class2count.items()))}')
+    print(f'[WeightedSampler] smoothed class2weight={{k: round(v, 3) for k, v in sorted(class2weight.items())}}')
+    raw_weights = []
+    pos_weights = []
     for classandcount in classandcount_list:
-        weight = 0
+        weight = 0.0
         for class_id, count in zip(classandcount.class_ids, classandcount.counts):
-            # Not only weight depending on class but also depending on number of occurrences.
-            # This will bias towards sampling "frames" with more bounding boxes.
-            weight += class2weight[class_id] * count
-        weights.append(weight)
+            weight += class2weight[int(class_id)] * float(np.sqrt(max(count, 1)))
+        raw_weights.append(weight)
+        if weight > 0.0:
+            pos_weights.append(weight)
+    bg_floor = 0.2 * float(np.mean(pos_weights)) if len(pos_weights) > 0 else 1.0
+    weights = [w if w > 0.0 else bg_floor for w in raw_weights]
+    print(f'[WeightedSampler] total_windows={len(weights)}, pos_windows={len(pos_weights)}, '
+          f'empty_bg_windows={len(weights)-len(pos_weights)}, bg_floor={bg_floor:.4f}')
 
     print('--- DONE generating weighted random sampler ---')
     return WeightedRandomSampler(weights=weights, num_samples=len(weights), replacement=True)

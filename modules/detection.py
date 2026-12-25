@@ -393,8 +393,34 @@ class Module(pl.LightningModule):
 
     def configure_optimizers(self) -> Any:
         lr = self.train_config.learning_rate
-        weight_decay = self.train_config.weight_decay
-        optimizer = th.optim.AdamW(self.mdl.parameters(), lr=lr, weight_decay=weight_decay)
+        weight_decay = float(self.train_config.weight_decay)
+        if weight_decay > 0.0:
+            decay_params, no_decay_params = [], []
+            special_no_decay = ('A_logs', 'Ds', 'pos_embed', 'noise_alpha', 'edge_beta', 'hf_s8_scale')
+            for name, p in self.mdl.named_parameters():
+                if not p.requires_grad:
+                    continue
+                if (
+                    getattr(p, '_no_weight_decay', False)
+                    or p.ndim <= 1
+                    or 'bias' in name
+                    or any(k in name for k in special_no_decay)
+                ):
+                    no_decay_params.append(p)
+                else:
+                    decay_params.append(p)
+            n_dec = sum(p.numel() for p in decay_params)
+            n_nodec = sum(p.numel() for p in no_decay_params)
+            print(f'[Optimizer] AdamW grouped weight_decay={weight_decay}: '
+                  f'decay={len(decay_params)} tensors ({n_dec:,} params), '
+                  f'no_decay={len(no_decay_params)} tensors ({n_nodec:,} params)')
+            param_groups = [
+                {'params': decay_params, 'weight_decay': weight_decay},
+                {'params': no_decay_params, 'weight_decay': 0.0},
+            ]
+            optimizer = th.optim.AdamW(param_groups, lr=lr)
+        else:
+            optimizer = th.optim.AdamW(self.mdl.parameters(), lr=lr, weight_decay=weight_decay)
 
         scheduler_params = self.train_config.lr_scheduler
         if not scheduler_params.use:

@@ -1,0 +1,17 @@
+# PEOD Frozen Independent dev_holdout Split (10 sequences = 5 Challenge + 5 Normal)
+# ZERO overlap with 24 official test/val sequences (val/sequence_001..024).
+# ZERO overlap with 10 prior dev_stat sequences (003,012,014,015,029,058,066,075,084,093).
+# Standard workflow: use 87 train / 10 dev_holdout for short-run screening & ablations;
+# after freezing final method, retrain on full 97 train and evaluate ONCE on 24 official test.
+# Challenge (from train/challenge 001..033):
+train/sequence_004 challenge
+train/sequence_013 challenge
+train/sequence_016 challenge
+train/sequence_024 challenge
+train/sequence_030 challenge
+# Normal (from train/normal 054..097):
+train/sequence_054 normal
+train/sequence_062 normal
+train/sequence_068 normal
+train/sequence_074 normal
+train/sequence_092 normal

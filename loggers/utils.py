@@ -35,17 +35,19 @@ def get_wandb_logger(full_config: DictConfig) -> WandbLogger:
 def get_ckpt_path(logger: WandbLogger, wandb_config: DictConfig) -> Union[Path, None]:
     cfg = wandb_config
     artifact_name = cfg.artifact_name
-    assert artifact_name is not None, 'Artifact name is required to resume from checkpoint.'
-    print(f'resuming checkpoint from artifact {artifact_name}')
     artifact_local_file = cfg.artifact_local_file
     if artifact_local_file is not None:
-        artifact_local_file = Path(artifact_local_file)
-    if isinstance(logger, WandbLogger):
-        resume_path = logger.get_checkpoint(
-            artifact_name=artifact_name,
-            artifact_filepath=artifact_local_file)
+        resume_path = Path(artifact_local_file)
+        print(f'[Resume] Loading local checkpoint directly: {resume_path}')
     else:
-        resume_path = artifact_local_file
-    assert resume_path.exists()
+        assert artifact_name is not None, 'Artifact name is required to resume from checkpoint.'
+        print(f'resuming checkpoint from artifact {artifact_name}')
+        if isinstance(logger, WandbLogger):
+            resume_path = logger.get_checkpoint(
+                artifact_name=artifact_name,
+                artifact_filepath=None)
+        else:
+            resume_path = None
+    assert resume_path is not None and resume_path.exists(), f'Checkpoint not found: {resume_path}'
     assert resume_path.suffix == '.ckpt', resume_path.suffix
     return resume_path

@@ -1,0 +1,914 @@
+{
+  "meta": {
+    "split_file": "/root/autodl-tmp/Smamba_x/config/splits/peod_dev_holdout.txt",
+    "n_seqs": 10,
+    "n_frames": 100,
+    "counts_s2_full_S_gt_15": {
+      "Chal_HeavyGlare_BG": 28888,
+      "Norm_Bright_GT": 7135,
+      "Chal_Dense_GT": 8672,
+      "Sparse_Small_GT": 3993,
+      "Normal_BG": 75000
+    },
+    "counts_s2_narrow_15_to_25": {
+      "Chal_HeavyGlare_BG": 15649,
+      "Norm_Bright_GT": 4820
+    },
+    "elapsed_sec": 90.3,
+    "note": "Exploratory pure-NumPy spectral & literature proxy controls. Chal_HeavyGlare_BG (S>15) is a high-intensity hard background proxy, NOT ground-truth noise."
+  },
+  "phase_diff_analysis": {
+    "Chal_HeavyGlare_BG_720p_Sgt15": {
+      "n": 113526,
+      "mean_deg": 105.34636688232422,
+      "p25_deg": 63.74695587158203,
+      "p50_deg": 116.45775985717773,
+      "p75_deg": 148.3861846923828,
+      "pct_lt_45_inphase": 17.374874478093126,
+      "pct_45_to_135_quad": 46.887937564963096,
+      "pct_gt_135_antiphase": 35.737187956943785
+    },
+    "Norm_Bright_GT_720p_Sgt15": {
+      "n": 28409,
+      "mean_deg": 77.50724029541016,
+      "p25_deg": 7.454397678375244,
+      "p50_deg": 64.43699645996094,
+      "p75_deg": 145.3629150390625,
+      "pct_lt_45_inphase": 45.21454468654299,
+      "pct_45_to_135_quad": 24.608398746875988,
+      "pct_gt_135_antiphase": 30.17705656658101
+    }
+  },
+  "metrics": {
+    "S_s2": {
+      "formula_def": "AvgPool2x2(sum_t(P_t+N_t))",
+      "param_source": "iso_calibrated_on_dev_holdout",
+      "used_dev_for_selection": true,
+      "hard_negative_note": "Chal_HeavyGlare_BG (S>15) is a high-intensity hard background proxy, NOT sensor noise GT.",
+      "tau_75sup": 13.73689603805542,
+      "chal_heavy_glare_sup_pct": 75.00000298023224,
+      "retention_pct": {
+        "Chal_HeavyGlare_BG": 24.99999701976776,
+        "Norm_Bright_GT": 28.372880816459656,
+        "Chal_Dense_GT": 92.4151599407196,
+        "Sparse_Small_GT": 95.96921801567078,
+        "Normal_BG": 98.95077347755432
+      },
+      "auc_full_S_gt_15": 0.5863798995011932,
+      "auc_narrow_15_to_25": 0.5397313908409297,
+      "seq_macro_summary": {
+        "chal_heavy_glare_sup_mean": 74.14001017808914,
+        "chal_heavy_glare_sup_std": 3.801345196121862,
+        "chal_dense_gt_ret_mean": 92.48360395431519,
+        "chal_small_gt_ret_mean": 95.79225778579712,
+        "norm_bright_gt_ret_mean": 29.269006550312042,
+        "norm_bright_gt_ret_std": 5.992277352376763
+      },
+      "per_seq": {
+        "train/sequence_004": {
+          "domain": "challenge",
+          "heavy_glare_sup_pct": 76.26,
+          "heavy_glare_n": 2646,
+          "small_gt_ret_pct": 95.79,
+          "small_gt_n": 241
+        },
+        "train/sequence_013": {
+          "domain": "challenge",
+          "heavy_glare_sup_pct": 76.82,
+          "heavy_glare_n": 7814,
+          "dense_gt_ret_pct": 94.48,
+          "dense_gt_n": 4954
+        },
+        "train/sequence_016": {
+          "domain": "challenge",
+          "heavy_glare_sup_pct": 76.53,
+          "heavy_glare_n": 9269,
+          "dense_gt_ret_pct": 93.08,
+          "dense_gt_n": 1443
+        },
+        "train/sequence_024": {
+          "domain": "challenge",
+          "heavy_glare_sup_pct": 74.36,
+          "heavy_glare_n": 5770,
+          "dense_gt_ret_pct": 95.3,
+          "dense_gt_n": 1854
+        },
+        "train/sequence_030": {
+          "domain": "challenge",
+          "heavy_glare_sup_pct": 66.74,
+          "heavy_glare_n": 3389,
+          "dense_gt_ret_pct": 87.08,
+          "dense_gt_n": 2375
+        },
+        "train/sequence_054": {
+          "domain": "normal",
+          "norm_bright_gt_ret_pct": 20.77,
+          "norm_bright_gt_n": 1382
+        },
+        "train/sequence_062": {
+          "domain": "normal",
+          "norm_bright_gt_ret_pct": 31.04,
+          "norm_bright_gt_n": 1484
+        },
+        "train/sequence_068": {
+          "domain": "normal",
+          "norm_bright_gt_ret_pct": 23.98,
+          "norm_bright_gt_n": 2001
+        },
+        "train/sequence_074": {
+          "domain": "normal",
+          "norm_bright_gt_ret_pct": 36.68,
+          "norm_bright_gt_n": 1021
+        },
+        "train/sequence_092": {
+          "domain": "normal",
+          "norm_bright_gt_ret_pct": 33.88,
+          "norm_bright_gt_n": 1247
+        }
+      }
+    },
+    "g_s2": {
+      "formula_def": "AvgPool2x2(F_flip^2 * log1p(S))",
+      "param_source": "iso_calibrated_on_dev_holdout (exp2 baseline form)",
+      "used_dev_for_selection": true,
+      "hard_negative_note": "Chal_HeavyGlare_BG (S>15) is a high-intensity hard background proxy, NOT sensor noise GT.",
+      "tau_75sup": 0.23681854456663132,
+      "chal_heavy_glare_sup_pct": 75.00000298023224,
+      "retention_pct": {
+        "Chal_HeavyGlare_BG": 24.99999701976776,
+        "Norm_Bright_GT": 58.34623575210571,
+        "Chal_Dense_GT": 98.50969314575195,
+        "Sparse_Small_GT": 97.32453227043152,
+        "Normal_BG": 99.46497678756714
+      },
+      "auc_full_S_gt_15": 0.7916759761547727,
+      "auc_narrow_15_to_25": 0.7999322534363151,
+      "seq_macro_summary": {
+        "chal_heavy_glare_sup_mean": 69.73200738430023,
+        "chal_heavy_glare_sup_std": 16.950527238529148,
+        "chal_dense_gt_ret_mean": 98.61348271369934,
+        "chal_small_gt_ret_mean": 94.56034898757935,
+        "norm_bright_gt_ret_mean": 56.41724228858948,
+        "norm_bright_gt_ret_std": 10.874208256427234
+      },
+      "per_seq": {
+        "train/sequence_004": {
+          "domain": "challenge",
+          "heavy_glare_sup_pct": 62.31,
+          "heavy_glare_n": 2646,
+          "small_gt_ret_pct": 94.56,
+          "small_gt_n": 241
+        },
+        "train/sequence_013": {
+          "domain": "challenge",
+          "heavy_glare_sup_pct": 88.45,
+          "heavy_glare_n": 7814,
+          "dense_gt_ret_pct": 97.79,
+          "dense_gt_n": 4954
+        },
+        "train/sequence_016": {
+          "domain": "challenge",
+          "heavy_glare_sup_pct": 75.78,
+          "heavy_glare_n": 9269,
+          "dense_gt_ret_pct": 99.22,
+          "dense_gt_n": 1443
+        },
+        "train/sequence_024": {
+          "domain": "challenge",
+          "heavy_glare_sup_pct": 81.6,
+          "heavy_glare_n": 5770,
+          "dense_gt_ret_pct": 99.62,
+          "dense_gt_n": 1854
+        },
+        "train/sequence_030": {
+          "domain": "challenge",
+          "heavy_glare_sup_pct": 40.52,
+          "heavy_glare_n": 3389,
+          "dense_gt_ret_pct": 97.83,
+          "dense_gt_n": 2375
+        },
+        "train/sequence_054": {
+          "domain": "normal",
+          "norm_bright_gt_ret_pct": 59.44,
+          "norm_bright_gt_n": 1382
+        },
+        "train/sequence_062": {
+          "domain": "normal",
+          "norm_bright_gt_ret_pct": 66.64,
+          "norm_bright_gt_n": 1484
+        },
+        "train/sequence_068": {
+          "domain": "normal",
+          "norm_bright_gt_ret_pct": 64.9,
+          "norm_bright_gt_n": 2001
+        },
+        "train/sequence_074": {
+          "domain": "normal",
+          "norm_bright_gt_ret_pct": 36.35,
+          "norm_bright_gt_n": 1021
+        },
+        "train/sequence_092": {
+          "domain": "normal",
+          "norm_bright_gt_ret_pct": 54.76,
+          "norm_bright_gt_n": 1247
+        }
+      }
+    },
+    "ShortWin_HF_pure": {
+      "formula_def": "AvgPool2x2(sum_{k=3..5}|D_k|^2 / (sum_{k=0..5}|D_k|^2 + 1e-6)), D=rfft(P-N)",
+      "param_source": "iso_calibrated_on_dev_holdout",
+      "used_dev_for_selection": true,
+      "hard_negative_note": "Chal_HeavyGlare_BG (S>15) is a high-intensity hard background proxy, NOT sensor noise GT.",
+      "tau_75sup": 0.2729697972536087,
+      "chal_heavy_glare_sup_pct": 75.0000074505806,
+      "retention_pct": {
+        "Chal_HeavyGlare_BG": 24.999992549419403,
+        "Norm_Bright_GT": 33.4028959274292,
+        "Chal_Dense_GT": 39.693811535835266,
+        "Sparse_Small_GT": 45.76481878757477,
+        "Normal_BG": 55.643677711486816
+      },
+      "auc_full_S_gt_15": 0.6877646254136266,
+      "auc_narrow_15_to_25": 0.7450415547610986,
+      "seq_macro_summary": {
+        "chal_heavy_glare_sup_mean": 71.89430713653564,
+        "chal_heavy_glare_sup_std": 9.875739730591278,
+        "chal_dense_gt_ret_mean": 39.442189782857895,
+        "chal_small_gt_ret_mean": 59.17120575904846,
+        "norm_bright_gt_ret_mean": 34.163939356803894,
+        "norm_bright_gt_ret_std": 6.5155087632284205
+      },
+      "per_seq": {
+        "train/sequence_004": {
+          "domain": "challenge",
+          "heavy_glare_sup_pct": 69.04,
+          "heavy_glare_n": 2646,
+          "small_gt_ret_pct": 59.17,
+          "small_gt_n": 241
+        },
+        "train/sequence_013": {
+          "domain": "challenge",
+          "heavy_glare_sup_pct": 83.84,
+          "heavy_glare_n": 7814,
+          "dense_gt_ret_pct": 41.73,
+          "dense_gt_n": 4954
+        },
+        "train/sequence_016": {
+          "domain": "challenge",
+          "heavy_glare_sup_pct": 76.18,
+          "heavy_glare_n": 9269,
+          "dense_gt_ret_pct": 38.13,
+          "dense_gt_n": 1443
+        },
+        "train/sequence_024": {
+          "domain": "challenge",
+          "heavy_glare_sup_pct": 75.91,
+          "heavy_glare_n": 5770,
+          "dense_gt_ret_pct": 42.06,
+          "dense_gt_n": 1854
+        },
+        "train/sequence_030": {
+          "domain": "challenge",
+          "heavy_glare_sup_pct": 54.51,
+          "heavy_glare_n": 3389,
+          "dense_gt_ret_pct": 35.84,
+          "dense_gt_n": 2375
+        },
+        "train/sequence_054": {
+          "domain": "normal",
+          "norm_bright_gt_ret_pct": 29.46,
+          "norm_bright_gt_n": 1382
+        },
+        "train/sequence_062": {
+          "domain": "normal",
+          "norm_bright_gt_ret_pct": 42.55,
+          "norm_bright_gt_n": 1484
+        },
+        "train/sequence_068": {
+          "domain": "normal",
+          "norm_bright_gt_ret_pct": 25.01,
+          "norm_bright_gt_n": 2001
+        },
+        "train/sequence_074": {
+          "domain": "normal",
+          "norm_bright_gt_ret_pct": 33.65,
+          "norm_bright_gt_n": 1021
+        },
+        "train/sequence_092": {
+          "domain": "normal",
+          "norm_bright_gt_ret_pct": 40.14,
+          "norm_bright_gt_n": 1247
+        }
+      }
+    },
+    "ShortWin_HF_weighted": {
+      "formula_def": "AvgPool2x2(E_hf^2 * log1p(S))",
+      "param_source": "iso_calibrated_on_dev_holdout",
+      "used_dev_for_selection": true,
+      "hard_negative_note": "Chal_HeavyGlare_BG (S>15) is a high-intensity hard background proxy, NOT sensor noise GT.",
+      "tau_75sup": 0.4337519258260727,
+      "chal_heavy_glare_sup_pct": 75.00000298023224,
+      "retention_pct": {
+        "Chal_HeavyGlare_BG": 24.99999701976776,
+        "Norm_Bright_GT": 37.58960962295532,
+        "Chal_Dense_GT": 82.03407526016235,
+        "Sparse_Small_GT": 84.10385847091675,
+        "Normal_BG": 89.74262475967407
+      },
+      "auc_full_S_gt_15": 0.6845344715797734,
+      "auc_narrow_15_to_25": 0.7380679806936877,
+      "seq_macro_summary": {
+        "chal_heavy_glare_sup_mean": 70.07367923855782,
+        "chal_heavy_glare_sup_std": 15.693461187819736,
+        "chal_dense_gt_ret_mean": 82.45451897382736,
+        "chal_small_gt_ret_mean": 89.16440010070801,
+        "norm_bright_gt_ret_mean": 39.0809628367424,
+        "norm_bright_gt_ret_std": 12.790864835635425
+      },
+      "per_seq": {
+        "train/sequence_004": {
+          "domain": "challenge",
+          "heavy_glare_sup_pct": 66.59,
+          "heavy_glare_n": 2646,
+          "small_gt_ret_pct": 89.16,
+          "small_gt_n": 241
+        },
+        "train/sequence_013": {
+          "domain": "challenge",
+          "heavy_glare_sup_pct": 87.54,
+          "heavy_glare_n": 7814,
+          "dense_gt_ret_pct": 84.25,
+          "dense_gt_n": 4954
+        },
+        "train/sequence_016": {
+          "domain": "challenge",
+          "heavy_glare_sup_pct": 78.08,
+          "heavy_glare_n": 9269,
+          "dense_gt_ret_pct": 84.11,
+          "dense_gt_n": 1443
+        },
+        "train/sequence_024": {
+          "domain": "challenge",
+          "heavy_glare_sup_pct": 76.53,
+          "heavy_glare_n": 5770,
+          "dense_gt_ret_pct": 86.08,
+          "dense_gt_n": 1854
+        },
+        "train/sequence_030": {
+          "domain": "challenge",
+          "heavy_glare_sup_pct": 41.64,
+          "heavy_glare_n": 3389,
+          "dense_gt_ret_pct": 75.38,
+          "dense_gt_n": 2375
+        },
+        "train/sequence_054": {
+          "domain": "normal",
+          "norm_bright_gt_ret_pct": 27.39,
+          "norm_bright_gt_n": 1382
+        },
+        "train/sequence_062": {
+          "domain": "normal",
+          "norm_bright_gt_ret_pct": 55.29,
+          "norm_bright_gt_n": 1484
+        },
+        "train/sequence_068": {
+          "domain": "normal",
+          "norm_bright_gt_ret_pct": 22.21,
+          "norm_bright_gt_n": 2001
+        },
+        "train/sequence_074": {
+          "domain": "normal",
+          "norm_bright_gt_ret_pct": 39.88,
+          "norm_bright_gt_n": 1021
+        },
+        "train/sequence_092": {
+          "domain": "normal",
+          "norm_bright_gt_ret_pct": 50.63,
+          "norm_bright_gt_n": 1247
+        }
+      }
+    },
+    "PN_Mag_pure": {
+      "formula_def": "AvgPool2x2(sum_{k=3..5}|P~_k*conj(N~_k)| / (sqrt(EP*EN)+1e-6)), demeaned rfft",
+      "param_source": "iso_calibrated_on_dev_holdout",
+      "used_dev_for_selection": true,
+      "hard_negative_note": "Chal_HeavyGlare_BG (S>15) is a high-intensity hard background proxy, NOT sensor noise GT.",
+      "tau_75sup": 0.3278525024652481,
+      "chal_heavy_glare_sup_pct": 75.00000447034836,
+      "retention_pct": {
+        "Chal_HeavyGlare_BG": 24.999995529651642,
+        "Norm_Bright_GT": 39.026159048080444,
+        "Chal_Dense_GT": 87.47705817222595,
+        "Sparse_Small_GT": 79.63443994522095,
+        "Normal_BG": 86.76372766494751
+      },
+      "auc_full_S_gt_15": 0.7317156882817568,
+      "auc_narrow_15_to_25": 0.7262343397388085,
+      "seq_macro_summary": {
+        "chal_heavy_glare_sup_mean": 70.90628802776337,
+        "chal_heavy_glare_sup_std": 14.844832995321543,
+        "chal_dense_gt_ret_mean": 87.98797577619553,
+        "chal_small_gt_ret_mean": 90.39068818092346,
+        "norm_bright_gt_ret_mean": 40.98430573940277,
+        "norm_bright_gt_ret_std": 12.432763950751532
+      },
+      "per_seq": {
+        "train/sequence_004": {
+          "domain": "challenge",
+          "heavy_glare_sup_pct": 70.56,
+          "heavy_glare_n": 2646,
+          "small_gt_ret_pct": 90.39,
+          "small_gt_n": 241
+        },
+        "train/sequence_013": {
+          "domain": "challenge",
+          "heavy_glare_sup_pct": 81.63,
+          "heavy_glare_n": 7814,
+          "dense_gt_ret_pct": 87.17,
+          "dense_gt_n": 4954
+        },
+        "train/sequence_016": {
+          "domain": "challenge",
+          "heavy_glare_sup_pct": 78.68,
+          "heavy_glare_n": 9269,
+          "dense_gt_ret_pct": 90.5,
+          "dense_gt_n": 1443
+        },
+        "train/sequence_024": {
+          "domain": "challenge",
+          "heavy_glare_sup_pct": 81.35,
+          "heavy_glare_n": 5770,
+          "dense_gt_ret_pct": 93.24,
+          "dense_gt_n": 1854
+        },
+        "train/sequence_030": {
+          "domain": "challenge",
+          "heavy_glare_sup_pct": 42.32,
+          "heavy_glare_n": 3389,
+          "dense_gt_ret_pct": 81.04,
+          "dense_gt_n": 2375
+        },
+        "train/sequence_054": {
+          "domain": "normal",
+          "norm_bright_gt_ret_pct": 37.5,
+          "norm_bright_gt_n": 1382
+        },
+        "train/sequence_062": {
+          "domain": "normal",
+          "norm_bright_gt_ret_pct": 56.08,
+          "norm_bright_gt_n": 1484
+        },
+        "train/sequence_068": {
+          "domain": "normal",
+          "norm_bright_gt_ret_pct": 19.24,
+          "norm_bright_gt_n": 2001
+        },
+        "train/sequence_074": {
+          "domain": "normal",
+          "norm_bright_gt_ret_pct": 44.0,
+          "norm_bright_gt_n": 1021
+        },
+        "train/sequence_092": {
+          "domain": "normal",
+          "norm_bright_gt_ret_pct": 48.1,
+          "norm_bright_gt_n": 1247
+        }
+      }
+    },
+    "PN_Mag_weighted": {
+      "formula_def": "AvgPool2x2(gamma_mag * log1p(S))",
+      "param_source": "iso_calibrated_on_dev_holdout",
+      "used_dev_for_selection": true,
+      "hard_negative_note": "Chal_HeavyGlare_BG (S>15) is a high-intensity hard background proxy, NOT sensor noise GT.",
+      "tau_75sup": 1.0457108616828918,
+      "chal_heavy_glare_sup_pct": 75.00000447034836,
+      "retention_pct": {
+        "Chal_HeavyGlare_BG": 24.999995529651642,
+        "Norm_Bright_GT": 39.893874526023865,
+        "Chal_Dense_GT": 93.31863522529602,
+        "Sparse_Small_GT": 92.16716289520264,
+        "Normal_BG": 96.20321989059448
+      },
+      "auc_full_S_gt_15": 0.7175203628172657,
+      "auc_narrow_15_to_25": 0.7243274131763486,
+      "seq_macro_summary": {
+        "chal_heavy_glare_sup_mean": 70.76321095228195,
+        "chal_heavy_glare_sup_std": 15.836700833647862,
+        "chal_dense_gt_ret_mean": 93.66272985935211,
+        "chal_small_gt_ret_mean": 94.03455257415771,
+        "norm_bright_gt_ret_mean": 42.09663152694702,
+        "norm_bright_gt_ret_std": 13.564651839170315
+      },
+      "per_seq": {
+        "train/sequence_004": {
+          "domain": "challenge",
+          "heavy_glare_sup_pct": 71.65,
+          "heavy_glare_n": 2646,
+          "small_gt_ret_pct": 94.03,
+          "small_gt_n": 241
+        },
+        "train/sequence_013": {
+          "domain": "challenge",
+          "heavy_glare_sup_pct": 82.01,
+          "heavy_glare_n": 7814,
+          "dense_gt_ret_pct": 94.11,
+          "dense_gt_n": 4954
+        },
+        "train/sequence_016": {
+          "domain": "challenge",
+          "heavy_glare_sup_pct": 78.99,
+          "heavy_glare_n": 9269,
+          "dense_gt_ret_pct": 95.12,
+          "dense_gt_n": 1443
+        },
+        "train/sequence_024": {
+          "domain": "challenge",
+          "heavy_glare_sup_pct": 81.22,
+          "heavy_glare_n": 5770,
+          "dense_gt_ret_pct": 96.84,
+          "dense_gt_n": 1854
+        },
+        "train/sequence_030": {
+          "domain": "challenge",
+          "heavy_glare_sup_pct": 39.95,
+          "heavy_glare_n": 3389,
+          "dense_gt_ret_pct": 88.58,
+          "dense_gt_n": 2375
+        },
+        "train/sequence_054": {
+          "domain": "normal",
+          "norm_bright_gt_ret_pct": 35.67,
+          "norm_bright_gt_n": 1382
+        },
+        "train/sequence_062": {
+          "domain": "normal",
+          "norm_bright_gt_ret_pct": 57.78,
+          "norm_bright_gt_n": 1484
+        },
+        "train/sequence_068": {
+          "domain": "normal",
+          "norm_bright_gt_ret_pct": 19.04,
+          "norm_bright_gt_n": 2001
+        },
+        "train/sequence_074": {
+          "domain": "normal",
+          "norm_bright_gt_ret_pct": 47.31,
+          "norm_bright_gt_n": 1021
+        },
+        "train/sequence_092": {
+          "domain": "normal",
+          "norm_bright_gt_ret_pct": 50.69,
+          "norm_bright_gt_n": 1247
+        }
+      }
+    },
+    "PN_Anti_pure": {
+      "formula_def": "AvgPool2x2(max(0, -sum_{k=3..5} Re(P~_k*conj(N~_k))) / (sqrt(EP*EN)+1e-6))",
+      "param_source": "iso_calibrated_on_dev_holdout",
+      "used_dev_for_selection": true,
+      "hard_negative_note": "Chal_HeavyGlare_BG (S>15) is a high-intensity hard background proxy, NOT sensor noise GT.",
+      "tau_75sup": 0.0054624786134809256,
+      "chal_heavy_glare_sup_pct": 75.00000447034836,
+      "retention_pct": {
+        "Chal_HeavyGlare_BG": 24.999995529651642,
+        "Norm_Bright_GT": 45.66771388053894,
+        "Chal_Dense_GT": 78.3771276473999,
+        "Sparse_Small_GT": 67.93550848960876,
+        "Normal_BG": 81.29421472549438
+      },
+      "auc_full_S_gt_15": 0.6946332325291967,
+      "auc_narrow_15_to_25": 0.7780741826198113,
+      "seq_macro_summary": {
+        "chal_heavy_glare_sup_mean": 75.08249774575233,
+        "chal_heavy_glare_sup_std": 9.635495419564776,
+        "chal_dense_gt_ret_mean": 78.84569019079208,
+        "chal_small_gt_ret_mean": 85.7742965221405,
+        "norm_bright_gt_ret_mean": 39.545980766415596,
+        "norm_bright_gt_ret_std": 35.54052724019326
+      },
+      "per_seq": {
+        "train/sequence_004": {
+          "domain": "challenge",
+          "heavy_glare_sup_pct": 60.77,
+          "heavy_glare_n": 2646,
+          "small_gt_ret_pct": 85.77,
+          "small_gt_n": 241
+        },
+        "train/sequence_013": {
+          "domain": "challenge",
+          "heavy_glare_sup_pct": 77.58,
+          "heavy_glare_n": 7814,
+          "dense_gt_ret_pct": 79.0,
+          "dense_gt_n": 4954
+        },
+        "train/sequence_016": {
+          "domain": "challenge",
+          "heavy_glare_sup_pct": 70.5,
+          "heavy_glare_n": 9269,
+          "dense_gt_ret_pct": 82.68,
+          "dense_gt_n": 1443
+        },
+        "train/sequence_024": {
+          "domain": "challenge",
+          "heavy_glare_sup_pct": 76.29,
+          "heavy_glare_n": 5770,
+          "dense_gt_ret_pct": 87.5,
+          "dense_gt_n": 1854
+        },
+        "train/sequence_030": {
+          "domain": "challenge",
+          "heavy_glare_sup_pct": 90.27,
+          "heavy_glare_n": 3389,
+          "dense_gt_ret_pct": 66.21,
+          "dense_gt_n": 2375
+        },
+        "train/sequence_054": {
+          "domain": "normal",
+          "norm_bright_gt_ret_pct": 74.35,
+          "norm_bright_gt_n": 1382
+        },
+        "train/sequence_062": {
+          "domain": "normal",
+          "norm_bright_gt_ret_pct": 9.66,
+          "norm_bright_gt_n": 1484
+        },
+        "train/sequence_068": {
+          "domain": "normal",
+          "norm_bright_gt_ret_pct": 90.26,
+          "norm_bright_gt_n": 2001
+        },
+        "train/sequence_074": {
+          "domain": "normal",
+          "norm_bright_gt_ret_pct": 4.91,
+          "norm_bright_gt_n": 1021
+        },
+        "train/sequence_092": {
+          "domain": "normal",
+          "norm_bright_gt_ret_pct": 18.55,
+          "norm_bright_gt_n": 1247
+        }
+      }
+    },
+    "PN_Anti_weighted": {
+      "formula_def": "AvgPool2x2(gamma_anti * log1p(S))",
+      "param_source": "iso_calibrated_on_dev_holdout",
+      "used_dev_for_selection": true,
+      "hard_negative_note": "Chal_HeavyGlare_BG (S>15) is a high-intensity hard background proxy, NOT sensor noise GT.",
+      "tau_75sup": 0.017685464583337307,
+      "chal_heavy_glare_sup_pct": 75.00001043081284,
+      "retention_pct": {
+        "Chal_HeavyGlare_BG": 24.999989569187164,
+        "Norm_Bright_GT": 45.87146043777466,
+        "Chal_Dense_GT": 78.62207293510437,
+        "Sparse_Small_GT": 69.87653374671936,
+        "Normal_BG": 82.18000531196594
+      },
+      "auc_full_S_gt_15": 0.6980399569407267,
+      "auc_narrow_15_to_25": 0.7794628347124377,
+      "seq_macro_summary": {
+        "chal_heavy_glare_sup_mean": 75.08665755391121,
+        "chal_heavy_glare_sup_std": 9.51080819683194,
+        "chal_dense_gt_ret_mean": 79.69689518213272,
+        "chal_small_gt_ret_mean": 86.21753454208374,
+        "norm_bright_gt_ret_mean": 39.75541725754738,
+        "norm_bright_gt_ret_std": 35.504960418058225
+      },
+      "per_seq": {
+        "train/sequence_004": {
+          "domain": "challenge",
+          "heavy_glare_sup_pct": 60.98,
+          "heavy_glare_n": 2646,
+          "small_gt_ret_pct": 86.22,
+          "small_gt_n": 241
+        },
+        "train/sequence_013": {
+          "domain": "challenge",
+          "heavy_glare_sup_pct": 77.6,
+          "heavy_glare_n": 7814,
+          "dense_gt_ret_pct": 79.98,
+          "dense_gt_n": 4954
+        },
+        "train/sequence_016": {
+          "domain": "challenge",
+          "heavy_glare_sup_pct": 70.51,
+          "heavy_glare_n": 9269,
+          "dense_gt_ret_pct": 83.36,
+          "dense_gt_n": 1443
+        },
+        "train/sequence_024": {
+          "domain": "challenge",
+          "heavy_glare_sup_pct": 76.27,
+          "heavy_glare_n": 5770,
+          "dense_gt_ret_pct": 88.22,
+          "dense_gt_n": 1854
+        },
+        "train/sequence_030": {
+          "domain": "challenge",
+          "heavy_glare_sup_pct": 90.07,
+          "heavy_glare_n": 3389,
+          "dense_gt_ret_pct": 67.22,
+          "dense_gt_n": 2375
+        },
+        "train/sequence_054": {
+          "domain": "normal",
+          "norm_bright_gt_ret_pct": 74.45,
+          "norm_bright_gt_n": 1382
+        },
+        "train/sequence_062": {
+          "domain": "normal",
+          "norm_bright_gt_ret_pct": 9.82,
+          "norm_bright_gt_n": 1484
+        },
+        "train/sequence_068": {
+          "domain": "normal",
+          "norm_bright_gt_ret_pct": 90.46,
+          "norm_bright_gt_n": 2001
+        },
+        "train/sequence_074": {
+          "domain": "normal",
+          "norm_bright_gt_ret_pct": 5.15,
+          "norm_bright_gt_n": 1021
+        },
+        "train/sequence_092": {
+          "domain": "normal",
+          "norm_bright_gt_ret_pct": 18.89,
+          "norm_bright_gt_n": 1247
+        }
+      }
+    },
+    "PFD_B_proxy": {
+      "formula_def": "AvgPool2x2((box3(flips)/(box3(active)+1e-6))*active)",
+      "param_source": "iso_calibrated_on_dev_holdout",
+      "used_dev_for_selection": true,
+      "hard_negative_note": "Chal_HeavyGlare_BG (S>15) is a high-intensity hard background proxy, NOT sensor noise GT.",
+      "tau_75sup": 1.7242212891578674,
+      "chal_heavy_glare_sup_pct": 75.00001341104507,
+      "retention_pct": {
+        "Chal_HeavyGlare_BG": 24.999986588954926,
+        "Norm_Bright_GT": 48.75878095626831,
+        "Chal_Dense_GT": 93.81957054138184,
+        "Sparse_Small_GT": 89.5136296749115,
+        "Normal_BG": 95.47404050827026
+      },
+      "auc_full_S_gt_15": 0.8011568152827429,
+      "auc_narrow_15_to_25": 0.8139834740809072,
+      "seq_macro_summary": {
+        "chal_heavy_glare_sup_mean": 71.27446383237839,
+        "chal_heavy_glare_sup_std": 10.972647725879439,
+        "chal_dense_gt_ret_mean": 94.35408413410187,
+        "chal_small_gt_ret_mean": 90.27320742607117,
+        "norm_bright_gt_ret_mean": 46.63483917713165,
+        "norm_bright_gt_ret_std": 10.678106096543273
+      },
+      "per_seq": {
+        "train/sequence_004": {
+          "domain": "challenge",
+          "heavy_glare_sup_pct": 62.72,
+          "heavy_glare_n": 2646,
+          "small_gt_ret_pct": 90.27,
+          "small_gt_n": 241
+        },
+        "train/sequence_013": {
+          "domain": "challenge",
+          "heavy_glare_sup_pct": 85.43,
+          "heavy_glare_n": 7814,
+          "dense_gt_ret_pct": 93.68,
+          "dense_gt_n": 4954
+        },
+        "train/sequence_016": {
+          "domain": "challenge",
+          "heavy_glare_sup_pct": 75.03,
+          "heavy_glare_n": 9269,
+          "dense_gt_ret_pct": 95.97,
+          "dense_gt_n": 1443
+        },
+        "train/sequence_024": {
+          "domain": "challenge",
+          "heavy_glare_sup_pct": 78.23,
+          "heavy_glare_n": 5770,
+          "dense_gt_ret_pct": 97.54,
+          "dense_gt_n": 1854
+        },
+        "train/sequence_030": {
+          "domain": "challenge",
+          "heavy_glare_sup_pct": 54.97,
+          "heavy_glare_n": 3389,
+          "dense_gt_ret_pct": 90.22,
+          "dense_gt_n": 2375
+        },
+        "train/sequence_054": {
+          "domain": "normal",
+          "norm_bright_gt_ret_pct": 54.66,
+          "norm_bright_gt_n": 1382
+        },
+        "train/sequence_062": {
+          "domain": "normal",
+          "norm_bright_gt_ret_pct": 49.53,
+          "norm_bright_gt_n": 1484
+        },
+        "train/sequence_068": {
+          "domain": "normal",
+          "norm_bright_gt_ret_pct": 59.15,
+          "norm_bright_gt_n": 2001
+        },
+        "train/sequence_074": {
+          "domain": "normal",
+          "norm_bright_gt_ret_pct": 29.18,
+          "norm_bright_gt_n": 1021
+        },
+        "train/sequence_092": {
+          "domain": "normal",
+          "norm_bright_gt_ret_pct": 40.64,
+          "norm_bright_gt_n": 1247
+        }
+      }
+    },
+    "SPIF_Hot_proxy": {
+      "formula_def": "AvgPool2x2((active_bins/10)*log1p(S))",
+      "param_source": "iso_calibrated_on_dev_holdout",
+      "used_dev_for_selection": true,
+      "hard_negative_note": "Chal_HeavyGlare_BG (S>15) is a high-intensity hard background proxy, NOT sensor noise GT.",
+      "tau_75sup": 1.653344452381134,
+      "chal_heavy_glare_sup_pct": 75.00000298023224,
+      "retention_pct": {
+        "Chal_HeavyGlare_BG": 24.99999701976776,
+        "Norm_Bright_GT": 33.892831206321716,
+        "Chal_Dense_GT": 92.26487874984741,
+        "Sparse_Small_GT": 94.93264555931091,
+        "Normal_BG": 98.78183603286743
+      },
+      "auc_full_S_gt_15": 0.7557436404220771,
+      "auc_narrow_15_to_25": 0.7794640212716255,
+      "seq_macro_summary": {
+        "chal_heavy_glare_sup_mean": 73.64494174718857,
+        "chal_heavy_glare_sup_std": 4.739703131467661,
+        "chal_dense_gt_ret_mean": 92.21185892820358,
+        "chal_small_gt_ret_mean": 94.8411762714386,
+        "norm_bright_gt_ret_mean": 33.69561016559601,
+        "norm_bright_gt_ret_std": 3.017367934478845
+      },
+      "per_seq": {
+        "train/sequence_004": {
+          "domain": "challenge",
+          "heavy_glare_sup_pct": 73.35,
+          "heavy_glare_n": 2646,
+          "small_gt_ret_pct": 94.84,
+          "small_gt_n": 241
+        },
+        "train/sequence_013": {
+          "domain": "challenge",
+          "heavy_glare_sup_pct": 77.69,
+          "heavy_glare_n": 7814,
+          "dense_gt_ret_pct": 94.37,
+          "dense_gt_n": 4954
+        },
+        "train/sequence_016": {
+          "domain": "challenge",
+          "heavy_glare_sup_pct": 76.05,
+          "heavy_glare_n": 9269,
+          "dense_gt_ret_pct": 92.66,
+          "dense_gt_n": 1443
+        },
+        "train/sequence_024": {
+          "domain": "challenge",
+          "heavy_glare_sup_pct": 76.52,
+          "heavy_glare_n": 5770,
+          "dense_gt_ret_pct": 93.35,
+          "dense_gt_n": 1854
+        },
+        "train/sequence_030": {
+          "domain": "challenge",
+          "heavy_glare_sup_pct": 64.6,
+          "heavy_glare_n": 3389,
+          "dense_gt_ret_pct": 88.47,
+          "dense_gt_n": 2375
+        },
+        "train/sequence_054": {
+          "domain": "normal",
+          "norm_bright_gt_ret_pct": 29.07,
+          "norm_bright_gt_n": 1382
+        },
+        "train/sequence_062": {
+          "domain": "normal",
+          "norm_bright_gt_ret_pct": 38.43,
+          "norm_bright_gt_n": 1484
+        },
+        "train/sequence_068": {
+          "domain": "normal",
+          "norm_bright_gt_ret_pct": 34.62,
+          "norm_bright_gt_n": 2001
+        },
+        "train/sequence_074": {
+          "domain": "normal",
+          "norm_bright_gt_ret_pct": 32.75,
+          "norm_bright_gt_n": 1021
+        },
+        "train/sequence_092": {
+          "domain": "normal",
+          "norm_bright_gt_ret_pct": 33.61,
+          "norm_bright_gt_n": 1247
+        }
+      }
+    }
+  }
+}

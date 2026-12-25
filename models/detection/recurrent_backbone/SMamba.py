@@ -77,6 +77,9 @@ class RNNDetector(BaseDetector):
         self.stage_dims = dims
         self.stca_log_compress = bool(mdl_config.get('stca_log_compress', False))
         self.stca_min_keep_ratio = float(mdl_config.get('stca_min_keep_ratio', 0.0))
+        _wq = mdl_config.get('stca_winsorize_q', None)
+        self.stca_winsorize_q = float(_wq) if _wq is not None else None
+        self.stca_fix_p2_t10 = bool(mdl_config.get('stca_fix_p2_t10', False))
         scmm_pool_hw = mdl_config.get('scmm_pool_hw', None)
 
         hr_folding_cfg = mdl_config.get('hr_folding', None)
@@ -87,7 +90,7 @@ class RNNDetector(BaseDetector):
             fold_cls = STHaarFolding if hr_mode == 'st_haar' else EventHaarFolding
             default_hf_ch = 128 if self.stem_stride_4 else 64
             hf_out_chans = int(hr_folding_cfg.get('hf_out_chans', default_hf_ch))
-            self.hr_folding = fold_cls(
+            fold_kwargs = dict(
                 in_chans=in_chans,
                 out_chans=in_chans,
                 hidden_chans=int(hr_folding_cfg.get('hidden_chans', 64)),
@@ -95,6 +98,11 @@ class RNNDetector(BaseDetector):
                 return_hf_detail=bool(hr_folding_cfg.get('return_hf_detail', False)),
                 hf_out_chans=hf_out_chans,
             )
+            if hr_mode == 'st_haar':
+                fold_kwargs['ll_norm_mode'] = str(hr_folding_cfg.get('ll_norm_mode', 'mean_active'))
+                fold_kwargs['anti_flicker_gate'] = bool(hr_folding_cfg.get('anti_flicker_gate', False))
+                fold_kwargs['anti_flicker_tau'] = float(hr_folding_cfg.get('anti_flicker_tau', 0.35))
+            self.hr_folding = fold_cls(**fold_kwargs)
             self.strides = [4, 8, 16, 32] if self.stem_stride_4 else [8, 16, 32, 64]
         else:
             self.hr_folding = None
@@ -116,9 +124,12 @@ class RNNDetector(BaseDetector):
             self.patch_embed = self._make_patch_embed_s2(in_chans, dims[0], patch_norm, norm_layer, channel_first=self.channel_first)
             if self.hr_folding.return_hf_detail:
                 s2_ch = dims[1]
+                hf_s8_init_scale = float(hr_folding_cfg.get('hf_s8_init_scale', 0.1))
+                hf_s8_gate_bias = float(hr_folding_cfg.get('hf_s8_gate_bias', -2.0))
+                self.hf_s8_activity_mask = bool(hr_folding_cfg.get('hf_s8_activity_mask', False))
                 self.hf_proj = nn.Conv2d(hf_out_chans, s2_ch, kernel_size=1, bias=False) if hf_out_chans != s2_ch else nn.Identity()
                 self.hf_norm = LayerNorm2d(s2_ch)
-                self.hf_s8_scale = nn.Parameter(torch.full((1, s2_ch, 1, 1), 0.1))
+                self.hf_s8_scale = nn.Parameter(torch.full((1, s2_ch, 1, 1), hf_s8_init_scale))
                 self.hf_s8_gate = nn.Sequential(
                     nn.Conv2d(s2_ch * 2, s2_ch, kernel_size=1, bias=False),
                     nn.GroupNorm(8, s2_ch),
@@ -126,8 +137,9 @@ class RNNDetector(BaseDetector):
                     nn.Conv2d(s2_ch, s2_ch, kernel_size=1),
                 )
                 nn.init.normal_(self.hf_s8_gate[-1].weight, mean=0.0, std=0.01)
-                nn.init.constant_(self.hf_s8_gate[-1].bias, -2.0)
+                nn.init.constant_(self.hf_s8_gate[-1].bias, hf_s8_gate_bias)
             else:
+                self.hf_s8_activity_mask = False
                 self.hf_proj = None
                 self.hf_norm = None
                 self.hf_s8_scale = None
@@ -138,6 +150,7 @@ class RNNDetector(BaseDetector):
                 v2=self._make_patch_embed_v2,
             ).get(patchembed_version, None)
             self.patch_embed = _make_patch_embed(in_chans, dims[0], patch_size, patch_norm, norm_layer, channel_first=self.channel_first)
+            self.hf_s8_activity_mask = False
             self.hf_proj = None
             self.hf_norm = None
             self.hf_s8_scale = None
@@ -241,6 +254,23 @@ class RNNDetector(BaseDetector):
             (norm_layer(embed_dim) if patch_norm else nn.Identity()),
         )
 
+    def _compute_stca_threshold(self, x_time_s: th.Tensor, H: int, W: int) -> th.Tensor:
+        if self.stca_winsorize_q is None:
+            return torch.sum(x_time_s, dim=1) / (H * W * self.factor)
+        with torch.no_grad():
+            xt_f32 = x_time_s.float()
+            cc_list = []
+            for batch_id in range(xt_f32.shape[0]):
+                row = xt_f32[batch_id]
+                active = row[row > 0]
+                if active.numel() >= 20:
+                    q_val = torch.quantile(active, self.stca_winsorize_q)
+                    cc_b = row.clamp(max=q_val).mean() / self.factor
+                else:
+                    cc_b = row.mean() / self.factor
+                cc_list.append(cc_b)
+            return torch.stack(cc_list, dim=0).to(dtype=x_time_s.dtype)
+
     def forward(self, x: th.Tensor, prev_states: Optional[LstmStates] = None, token_mask: Optional[th.Tensor] = None) \
             -> Tuple[BackboneFeatures, LstmStates]:
         # Temporal Continuity Assessment
@@ -252,11 +282,17 @@ class RNNDetector(BaseDetector):
             else:
                 x, x_time = self.hr_folding(x)
         else:
-            x_time = x.clone()
-            for i in range(x_time.shape[1]//2):
-                x_time[:,2*i,:,:] = x_time[:,2*i,:,:] * (i+1)
-                x_time[:,2*i+1,:,:] = x_time[:,2*i+1,:,:] * (i+1)
-            x_time = torch.sum(x_time, dim=1, keepdim=True)
+            if self.stca_fix_p2_t10:
+                n_bins = x.shape[1] // 2
+                bins = torch.arange(1, n_bins + 1, dtype=x.dtype, device=x.device)
+                w = torch.cat([bins, bins], dim=0).view(1, -1, 1, 1)
+                x_time = torch.sum(x * w, dim=1, keepdim=True)
+            else:
+                x_time = x.clone()
+                for i in range(x_time.shape[1]//2):
+                    x_time[:,2*i,:,:] = x_time[:,2*i,:,:] * (i+1)
+                    x_time[:,2*i+1,:,:] = x_time[:,2*i+1,:,:] * (i+1)
+                x_time = torch.sum(x_time, dim=1, keepdim=True)
         # Average pooling
         # B,1,H,W
         x_time = self.time_embed(x_time)
@@ -272,6 +308,7 @@ class RNNDetector(BaseDetector):
         assert len(prev_states) == self.num_stages
         states: LstmStates = list()
         output: Dict[int, FeatureMap] = {}
+        x_time_s8 = None
         for stage_idx, stage in enumerate(self.stages):
             if stage_idx == 0:
                 # Spatial Continuity Assessment
@@ -288,10 +325,12 @@ class RNNDetector(BaseDetector):
             else:
                 x_time2 = x_time.flatten(2, 3)
 
+            if stage_idx == 1:
+                x_time_s8 = x_time
             x_time = x_time.flatten(2, 3).squeeze(1)
             x_time_s = torch.log1p(F.relu(x_time)) if self.stca_log_compress else x_time
             # Sparsification threshold
-            cc = torch.sum(x_time_s, dim=1) / (H*W * self.factor)
+            cc = self._compute_stca_threshold(x_time_s, H, W)
             gts = []
             for batch_id in range(x_time_s.shape[0]):
                 gt = x_time_s[batch_id] >= cc[batch_id]
@@ -322,6 +361,10 @@ class RNNDetector(BaseDetector):
         if hf_s8 is not None:
             if self.stem_stride_4 and self.hf_s8_gate is not None:
                 hf_feat = self.hf_norm(self.hf_proj(hf_s8))
+                if self.hf_s8_activity_mask and x_time_s8 is not None:
+                    x_act = F.relu(x_time_s8.to(dtype=hf_feat.dtype))
+                    hf_act = (x_act / (x_act + 0.15)).detach()
+                    hf_feat = hf_feat * hf_act
                 s2_feat = output[2]
                 gate = torch.sigmoid(self.hf_s8_gate(torch.cat([s2_feat, hf_feat], dim=1)))
                 output[2] = s2_feat + hf_feat * gate * self.hf_s8_scale

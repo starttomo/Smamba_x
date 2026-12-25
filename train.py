@@ -21,7 +21,7 @@ import pytorch_lightning as pl
 from pytorch_lightning.callbacks import LearningRateMonitor, ModelSummary
 from pytorch_lightning.strategies import DDPStrategy
 
-from callbacks.custom import get_ckpt_callback, get_viz_callback
+from callbacks.custom import get_ckpt_callback, get_viz_callback, DrivePeriodicSyncCallback
 from callbacks.gradflow import GradFlowLogCallback
 from config.modifier import dynamically_modify_train_config
 from data.utils.types import DatasetSamplingMode
@@ -76,7 +76,7 @@ def main(config: DictConfig):
     # ---------------------
     logger = get_wandb_logger(config)
     ckpt_path = None
-    if config.wandb.artifact_name is not None:
+    if config.wandb.artifact_name is not None or config.wandb.artifact_local_file is not None:
         ckpt_path = get_ckpt_path(logger, wandb_config=config.wandb)
 
     # ---------------------
@@ -93,6 +93,7 @@ def main(config: DictConfig):
     # ---------------------
     callbacks = list()
     callbacks.append(get_ckpt_callback(config))
+    callbacks.append(DrivePeriodicSyncCallback())
     callbacks.append(GradFlowLogCallback(config.logging.train.log_model_every_n_steps))
     if config.training.lr_scheduler.use:
         callbacks.append(LearningRateMonitor(logging_interval='step'))
@@ -110,6 +111,17 @@ def main(config: DictConfig):
     val_check_interval = config.validation.val_check_interval
     check_val_every_n_epoch = config.validation.check_val_every_n_epoch
     assert val_check_interval is None or check_val_every_n_epoch is None
+
+    sync_bn_cfg = config.training.get('sync_batchnorm', 'auto')
+    if isinstance(sync_bn_cfg, bool):
+        sync_bn = sync_bn_cfg
+    elif isinstance(sync_bn_cfg, str) and sync_bn_cfg.lower() == 'auto':
+        sync_bn = (strategy is not None)
+    elif isinstance(sync_bn_cfg, str) and sync_bn_cfg.lower() in ('true', 'false'):
+        sync_bn = (sync_bn_cfg.lower() == 'true')
+    else:
+        raise ValueError(f'Invalid training.sync_batchnorm={sync_bn_cfg!r}; expected "auto", true, or false')
+    print(f'[Trainer] gpus={gpus}, strategy={"DDP" if strategy is not None else "None"}, sync_batchnorm={sync_bn} (cfg={sync_bn_cfg!r})')
 
     trainer = pl.Trainer(
         accelerator='gpu',
@@ -131,7 +143,7 @@ def main(config: DictConfig):
         max_steps=config.training.max_steps,
         accumulate_grad_batches=config.training.get('accumulate_grad_batches', 1),
         strategy=strategy,
-        sync_batchnorm=False if strategy is None else True,
+        sync_batchnorm=sync_bn,
         move_metrics_to_cpu=False,
         benchmark=config.reproduce.benchmark,
         deterministic=config.reproduce.deterministic_flag,

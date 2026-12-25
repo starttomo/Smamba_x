@@ -23,6 +23,8 @@ model:
     scmm_pool_hw: null
     stca_log_compress: False
     stca_min_keep_ratio: 0.0
+    stca_winsorize_q: null
+    stca_fix_p2_t10: False
     hr_folding:
       enable: False
       mode: 'haar'
@@ -32,6 +34,8 @@ model:
       channel_layout: 'p2_t10'
       return_hf_detail: False
       hf_out_chans: 64
+      anti_flicker_gate: False
+      anti_flicker_tau: 0.35
     stem:
       patch_size: 4
     stage:

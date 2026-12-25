@@ -1,0 +1,1860 @@
+{
+  "meta": {
+    "split_file": "/root/autodl-tmp/Smamba_x/config/splits/peod_dev_holdout.txt",
+    "n_seqs": 10,
+    "n_frames": 100,
+    "locked_tau": 0.35,
+    "min_keep_ratio": 0.1,
+    "iso_anchor_strategy": "winsor_p95_f12",
+    "iso_anchor_keep_pct": 38.20131623641304,
+    "elapsed_sec": 184.5,
+    "note": "Offline mechanism screening only on frozen dev_holdout; no tuning performed on official test."
+  },
+  "strategies": {
+    "linear_f12": {
+      "per_stage": [
+        {
+          "all": {
+            "keep_pct": 31.91801970108695,
+            "gt_pct": 67.95979056010361,
+            "sm_pct": 97.5699558173785,
+            "bg_pct": 27.143968829686116,
+            "chal_glare_passthrough_pct": 100.0
+          },
+          "challenge": {
+            "keep_pct": 23.943444293478265,
+            "gt_pct": 59.665327061545725,
+            "sm_pct": 98.4375,
+            "bg_pct": 20.44266151879208,
+            "chal_glare_passthrough_pct": 100.0
+          },
+          "normal": {
+            "keep_pct": 39.89259510869565,
+            "gt_pct": 73.07679665672764,
+            "sm_pct": 97.47967479674797,
+            "bg_pct": 34.279507718212756,
+            "chal_glare_passthrough_pct": null
+          }
+        },
+        {
+          "all": {
+            "keep_pct": 32.18960597826087,
+            "gt_pct": 68.53606749734593,
+            "sm_pct": 97.12918660287082,
+            "bg_pct": 27.158843955670015,
+            "chal_glare_passthrough_pct": 100.0
+          },
+          "challenge": {
+            "keep_pct": 24.188043478260873,
+            "gt_pct": 59.96169142589777,
+            "sm_pct": 90.9090909090909,
+            "bg_pct": 20.523271141148697,
+            "chal_glare_passthrough_pct": 100.0
+          },
+          "normal": {
+            "keep_pct": 40.19116847826087,
+            "gt_pct": 73.8392808696124,
+            "sm_pct": 97.86096256684492,
+            "bg_pct": 34.24199980173387,
+            "chal_glare_passthrough_pct": null
+          }
+        },
+        {
+          "all": {
+            "keep_pct": 33.03451086956521,
+            "gt_pct": 69.71601634617379,
+            "sm_pct": 91.89189189189189,
+            "bg_pct": 27.504979783797644,
+            "chal_glare_passthrough_pct": 100.0
+          },
+          "challenge": {
+            "keep_pct": 24.892391304347832,
+            "gt_pct": 60.42766200554981,
+            "sm_pct": 80.0,
+            "bg_pct": 20.949034240826947,
+            "chal_glare_passthrough_pct": 100.0
+          },
+          "normal": {
+            "keep_pct": 41.17663043478261,
+            "gt_pct": 75.43918465870993,
+            "sm_pct": 93.23308270676692,
+            "bg_pct": 34.54777780660561,
+            "chal_glare_passthrough_pct": null
+          }
+        },
+        {
+          "all": {
+            "keep_pct": 35.29347826086957,
+            "gt_pct": 72.841124217271,
+            "sm_pct": 94.02985074626865,
+            "bg_pct": 28.704673804717245,
+            "chal_glare_passthrough_pct": 99.45295404814004
+          },
+          "challenge": {
+            "keep_pct": 26.776086956521738,
+            "gt_pct": 62.53834355828221,
+            "sm_pct": 83.33333333333333,
+            "bg_pct": 22.20233424872499,
+            "chal_glare_passthrough_pct": 99.45295404814004
+          },
+          "normal": {
+            "keep_pct": 43.81086956521739,
+            "gt_pct": 79.1500352195351,
+            "sm_pct": 95.08196721311475,
+            "bg_pct": 35.77984099034203,
+            "chal_glare_passthrough_pct": null
+          }
+        }
+      ],
+      "stage_avg": {
+        "all": {
+          "keep_pct": 33.10890370244565,
+          "gt_pct": 69.76324965522358,
+          "sm_pct": 95.15522126460246,
+          "bg_pct": 27.628116593467755,
+          "chal_glare_passthrough_pct": 99.86323851203501
+        },
+        "challenge": {
+          "keep_pct": 24.949991508152177,
+          "gt_pct": 60.64825601281888,
+          "sm_pct": 88.16998106060605,
+          "bg_pct": 21.02932528737318,
+          "chal_glare_passthrough_pct": 99.86323851203501
+        },
+        "normal": {
+          "keep_pct": 41.26781589673913,
+          "gt_pct": 75.37632435114627,
+          "sm_pct": 95.91392182086864,
+          "bg_pct": 34.712281579223564,
+          "chal_glare_passthrough_pct": null
+        }
+      },
+      "per_seq_stage_avg": {
+        "train/sequence_004": {
+          "domain": "challenge",
+          "keep_pct": 20.55944293478261,
+          "gt_pct": 65.73861007074008,
+          "sm_pct": 88.16998106060605,
+          "bg_pct": 16.139872978985743,
+          "glare_passthrough_pct": 100.0
+        },
+        "train/sequence_013": {
+          "domain": "challenge",
+          "keep_pct": 16.266304347826086,
+          "gt_pct": 82.37173994592578,
+          "sm_pct": null,
+          "bg_pct": 13.261498806388786,
+          "glare_passthrough_pct": 100.0
+        },
+        "train/sequence_016": {
+          "domain": "challenge",
+          "keep_pct": 21.64346976902174,
+          "gt_pct": 56.16813777425021,
+          "sm_pct": null,
+          "bg_pct": 14.875315814566418,
+          "glare_passthrough_pct": 99.79838709677419
+        },
+        "train/sequence_024": {
+          "domain": "challenge",
+          "keep_pct": 33.00802479619565,
+          "gt_pct": 56.59428699132745,
+          "sm_pct": null,
+          "bg_pct": 28.661928867302844,
+          "glare_passthrough_pct": 99.8898678414097
+        },
+        "train/sequence_030": {
+          "domain": "challenge",
+          "keep_pct": 33.27271569293478,
+          "gt_pct": 60.03847977355567,
+          "sm_pct": null,
+          "bg_pct": 32.07687021012851,
+          "glare_passthrough_pct": 99.54128440366972
+        },
+        "train/sequence_054": {
+          "domain": "normal",
+          "keep_pct": 44.66648267663043,
+          "gt_pct": 77.31348854890078,
+          "sm_pct": 97.56944444444444,
+          "bg_pct": 36.79008519539528,
+          "glare_passthrough_pct": null
+        },
+        "train/sequence_062": {
+          "domain": "normal",
+          "keep_pct": 41.77662194293479,
+          "gt_pct": 84.77502075718978,
+          "sm_pct": 98.54072277886456,
+          "bg_pct": 36.49482702319686,
+          "glare_passthrough_pct": null
+        },
+        "train/sequence_068": {
+          "domain": "normal",
+          "keep_pct": 41.29398777173913,
+          "gt_pct": 65.68137482166404,
+          "sm_pct": 92.94057333503335,
+          "bg_pct": 35.95049571617544,
+          "glare_passthrough_pct": null
+        },
+        "train/sequence_074": {
+          "domain": "normal",
+          "keep_pct": 36.346000339673914,
+          "gt_pct": 78.13438250752087,
+          "sm_pct": 93.00044091710758,
+          "bg_pct": 27.78519940224115,
+          "glare_passthrough_pct": null
+        },
+        "train/sequence_092": {
+          "domain": "normal",
+          "keep_pct": 42.2559867527174,
+          "gt_pct": 74.5195757446942,
+          "sm_pct": 100.0,
+          "bg_pct": 36.456547699907176,
+          "glare_passthrough_pct": null
+        }
+      },
+      "factor": 1.2,
+      "formula_def": "score=x_time; cc=mean(x_time)/1.2; min_keep=0.10",
+      "param_source": "frozen_baseline_f12",
+      "used_dev_for_selection": false
+    },
+    "linear_global_iso": {
+      "per_stage": [
+        {
+          "all": {
+            "keep_pct": 36.75609714673912,
+            "gt_pct": 72.44843137881266,
+            "sm_pct": 99.1899852724595,
+            "bg_pct": 32.028332242803174,
+            "chal_glare_passthrough_pct": 100.0
+          },
+          "challenge": {
+            "keep_pct": 27.136684782608693,
+            "gt_pct": 64.0312219329893,
+            "sm_pct": 100.0,
+            "bg_pct": 23.520980622369684,
+            "chal_glare_passthrough_pct": 100.0
+          },
+          "normal": {
+            "keep_pct": 46.37550951086957,
+            "gt_pct": 77.64116169323597,
+            "sm_pct": 99.10569105691057,
+            "bg_pct": 41.08694357186258,
+            "chal_glare_passthrough_pct": null
+          }
+        },
+        {
+          "all": {
+            "keep_pct": 37.111480978260865,
+            "gt_pct": 73.0960496172543,
+            "sm_pct": 98.32535885167464,
+            "bg_pct": 32.1308090299529,
+            "chal_glare_passthrough_pct": 100.0
+          },
+          "challenge": {
+            "keep_pct": 27.44048913043478,
+            "gt_pct": 64.47830155573752,
+            "sm_pct": 97.72727272727273,
+            "bg_pct": 23.6462115492924,
+            "chal_glare_passthrough_pct": 100.0
+          },
+          "normal": {
+            "keep_pct": 46.78247282608696,
+            "gt_pct": 78.4260883720089,
+            "sm_pct": 98.39572192513369,
+            "bg_pct": 41.187710058168726,
+            "chal_glare_passthrough_pct": null
+          }
+        },
+        {
+          "all": {
+            "keep_pct": 38.18994565217391,
+            "gt_pct": 74.59705022092227,
+            "sm_pct": 96.62162162162163,
+            "bg_pct": 32.70177896326686,
+            "chal_glare_passthrough_pct": 100.0
+          },
+          "challenge": {
+            "keep_pct": 28.322282608695655,
+            "gt_pct": 65.2755862669351,
+            "sm_pct": 86.66666666666667,
+            "bg_pct": 24.22156610574746,
+            "chal_glare_passthrough_pct": 100.0
+          },
+          "normal": {
+            "keep_pct": 48.05760869565217,
+            "gt_pct": 80.3406195520987,
+            "sm_pct": 97.74436090225564,
+            "bg_pct": 41.81174272890019,
+            "chal_glare_passthrough_pct": null
+          }
+        },
+        {
+          "all": {
+            "keep_pct": 40.74673913043478,
+            "gt_pct": 77.93068297655454,
+            "sm_pct": 98.50746268656717,
+            "bg_pct": 34.221756573735725,
+            "chal_glare_passthrough_pct": 99.78118161925602
+          },
+          "challenge": {
+            "keep_pct": 30.493478260869566,
+            "gt_pct": 67.58052147239263,
+            "sm_pct": 100.0,
+            "bg_pct": 25.750294233032562,
+            "chal_glare_passthrough_pct": 99.78118161925602
+          },
+          "normal": {
+            "keep_pct": 51.0,
+            "gt_pct": 84.26860765437897,
+            "sm_pct": 98.36065573770492,
+            "bg_pct": 43.43951763513153,
+            "chal_glare_passthrough_pct": null
+          }
+        }
+      ],
+      "stage_avg": {
+        "all": {
+          "keep_pct": 38.20106572690217,
+          "gt_pct": 74.51805354838594,
+          "sm_pct": 98.16110710808073,
+          "bg_pct": 32.77066920243966,
+          "chal_glare_passthrough_pct": 99.945295404814
+        },
+        "challenge": {
+          "keep_pct": 28.348233695652173,
+          "gt_pct": 65.34140780701364,
+          "sm_pct": 96.09848484848486,
+          "bg_pct": 24.284763127610525,
+          "chal_glare_passthrough_pct": 99.945295404814
+        },
+        "normal": {
+          "keep_pct": 48.053897758152175,
+          "gt_pct": 80.16911931793064,
+          "sm_pct": 98.4016074055012,
+          "bg_pct": 41.881478498515754,
+          "chal_glare_passthrough_pct": null
+        }
+      },
+      "per_seq_stage_avg": {
+        "train/sequence_004": {
+          "domain": "challenge",
+          "keep_pct": 23.78621773097826,
+          "gt_pct": 71.33718505181018,
+          "sm_pct": 96.09848484848486,
+          "bg_pct": 19.13795766129751,
+          "glare_passthrough_pct": 100.0
+        },
+        "train/sequence_013": {
+          "domain": "challenge",
+          "keep_pct": 19.055876358695652,
+          "gt_pct": 86.65055979283505,
+          "sm_pct": null,
+          "bg_pct": 15.984535915634508,
+          "glare_passthrough_pct": 100.0
+        },
+        "train/sequence_016": {
+          "domain": "challenge",
+          "keep_pct": 24.805027173913043,
+          "gt_pct": 62.17635776633729,
+          "sm_pct": null,
+          "bg_pct": 17.472345373108002,
+          "glare_passthrough_pct": 99.8991935483871
+        },
+        "train/sequence_024": {
+          "domain": "challenge",
+          "keep_pct": 34.82876188858695,
+          "gt_pct": 58.7528151272121,
+          "sm_pct": null,
+          "bg_pct": 30.418976173939612,
+          "glare_passthrough_pct": 99.8898678414097
+        },
+        "train/sequence_030": {
+          "domain": "challenge",
+          "keep_pct": 39.26528532608695,
+          "gt_pct": 67.46263117562727,
+          "sm_pct": null,
+          "bg_pct": 38.00366311091834,
+          "glare_passthrough_pct": 100.0
+        },
+        "train/sequence_054": {
+          "domain": "normal",
+          "keep_pct": 53.16457201086956,
+          "gt_pct": 83.02376363089336,
+          "sm_pct": 98.26388888888889,
+          "bg_pct": 45.962180721577596,
+          "glare_passthrough_pct": null
+        },
+        "train/sequence_062": {
+          "domain": "normal",
+          "keep_pct": 49.62338654891305,
+          "gt_pct": 88.45491083811788,
+          "sm_pct": 99.39903969995775,
+          "bg_pct": 44.851606815496964,
+          "glare_passthrough_pct": null
+        },
+        "train/sequence_068": {
+          "domain": "normal",
+          "keep_pct": 48.35865319293479,
+          "gt_pct": 71.72057310833746,
+          "sm_pct": 97.86757830762039,
+          "bg_pct": 43.23536008531051,
+          "glare_passthrough_pct": null
+        },
+        "train/sequence_074": {
+          "domain": "normal",
+          "keep_pct": 40.64695142663044,
+          "gt_pct": 81.37504322014419,
+          "sm_pct": 96.12544091710758,
+          "bg_pct": 32.30727709362466,
+          "glare_passthrough_pct": null
+        },
+        "train/sequence_092": {
+          "domain": "normal",
+          "keep_pct": 48.47592561141305,
+          "gt_pct": 79.19705488979723,
+          "sm_pct": 100.0,
+          "bg_pct": 42.95771454124454,
+          "glare_passthrough_pct": null
+        }
+      },
+      "factor": 1.48102,
+      "formula_def": "score=x_time; cc=mean(x_time)/factor*; min_keep=0.10",
+      "param_source": "iso_calibrated_on_dev_holdout",
+      "used_dev_for_selection": true
+    },
+    "winsor_p95_f12": {
+      "per_stage": [
+        {
+          "all": {
+            "keep_pct": 37.16790081521738,
+            "gt_pct": 73.68657197536206,
+            "sm_pct": 98.60088365243004,
+            "bg_pct": 32.33068028694599,
+            "chal_glare_passthrough_pct": 100.0
+          },
+          "challenge": {
+            "keep_pct": 31.120142663043477,
+            "gt_pct": 70.42631410695529,
+            "sm_pct": 100.0,
+            "bg_pct": 27.268095758821676,
+            "chal_glare_passthrough_pct": 100.0
+          },
+          "normal": {
+            "keep_pct": 43.215658967391306,
+            "gt_pct": 75.69788462892964,
+            "sm_pct": 98.45528455284553,
+            "bg_pct": 37.72131036865536,
+            "chal_glare_passthrough_pct": null
+          }
+        },
+        {
+          "all": {
+            "keep_pct": 37.45964673913044,
+            "gt_pct": 74.33480471587417,
+            "sm_pct": 98.56459330143541,
+            "bg_pct": 32.35570713749874,
+            "chal_glare_passthrough_pct": 100.0
+          },
+          "challenge": {
+            "keep_pct": 31.380842391304352,
+            "gt_pct": 70.89718095683706,
+            "sm_pct": 100.0,
+            "bg_pct": 27.33265628931948,
+            "chal_glare_passthrough_pct": 100.0
+          },
+          "normal": {
+            "keep_pct": 43.53845108695653,
+            "gt_pct": 76.46095968456655,
+            "sm_pct": 98.39572192513369,
+            "bg_pct": 37.7175730946465,
+            "chal_glare_passthrough_pct": null
+          }
+        },
+        {
+          "all": {
+            "keep_pct": 38.23641304347827,
+            "gt_pct": 75.52015267492273,
+            "sm_pct": 96.62162162162163,
+            "bg_pct": 32.61609853874225,
+            "chal_glare_passthrough_pct": 100.0
+          },
+          "challenge": {
+            "keep_pct": 31.941847826086956,
+            "gt_pct": 71.28788290984275,
+            "sm_pct": 93.33333333333333,
+            "bg_pct": 27.575609373207502,
+            "chal_glare_passthrough_pct": 100.0
+          },
+          "normal": {
+            "keep_pct": 44.53097826086957,
+            "gt_pct": 78.12793348531581,
+            "sm_pct": 96.99248120300751,
+            "bg_pct": 38.03090055262953,
+            "chal_glare_passthrough_pct": null
+          }
+        },
+        {
+          "all": {
+            "keep_pct": 39.94130434782608,
+            "gt_pct": 78.02533857579729,
+            "sm_pct": 98.50746268656717,
+            "bg_pct": 33.25837528428692,
+            "chal_glare_passthrough_pct": 99.78118161925602
+          },
+          "challenge": {
+            "keep_pct": 32.904347826086955,
+            "gt_pct": 71.58742331288343,
+            "sm_pct": 100.0,
+            "bg_pct": 27.95704197724598,
+            "chal_glare_passthrough_pct": 99.78118161925602
+          },
+          "normal": {
+            "keep_pct": 46.97826086956522,
+            "gt_pct": 81.96759802770603,
+            "sm_pct": 98.36065573770492,
+            "bg_pct": 39.02673283175925,
+            "chal_glare_passthrough_pct": null
+          }
+        }
+      ],
+      "stage_avg": {
+        "all": {
+          "keep_pct": 38.20131623641304,
+          "gt_pct": 75.39171698548907,
+          "sm_pct": 98.07364031551356,
+          "bg_pct": 32.640215311868474,
+          "chal_glare_passthrough_pct": 99.945295404814
+        },
+        "challenge": {
+          "keep_pct": 31.83679517663044,
+          "gt_pct": 71.04970032162963,
+          "sm_pct": 98.33333333333333,
+          "bg_pct": 27.53335084964866,
+          "chal_glare_passthrough_pct": 99.945295404814
+        },
+        "normal": {
+          "keep_pct": 44.56583729619565,
+          "gt_pct": 78.06359395662952,
+          "sm_pct": 98.05103585467292,
+          "bg_pct": 38.124129211922664,
+          "chal_glare_passthrough_pct": null
+        }
+      },
+      "per_seq_stage_avg": {
+        "train/sequence_004": {
+          "domain": "challenge",
+          "keep_pct": 29.94552479619565,
+          "gt_pct": 79.72701857632507,
+          "sm_pct": 98.33333333333333,
+          "bg_pct": 25.084364759572484,
+          "glare_passthrough_pct": 100.0
+        },
+        "train/sequence_013": {
+          "domain": "challenge",
+          "keep_pct": 25.49244225543478,
+          "gt_pct": 92.6586292298078,
+          "sm_pct": null,
+          "bg_pct": 22.43845174143304,
+          "glare_passthrough_pct": 100.0
+        },
+        "train/sequence_016": {
+          "domain": "challenge",
+          "keep_pct": 28.400348165760867,
+          "gt_pct": 67.94348195234221,
+          "sm_pct": null,
+          "bg_pct": 20.643914373940838,
+          "glare_passthrough_pct": 100.0
+        },
+        "train/sequence_024": {
+          "domain": "challenge",
+          "keep_pct": 39.277895720108695,
+          "gt_pct": 65.566059542243,
+          "sm_pct": null,
+          "bg_pct": 34.440162444811946,
+          "glare_passthrough_pct": 100.0
+        },
+        "train/sequence_030": {
+          "domain": "challenge",
+          "keep_pct": 36.06776494565217,
+          "gt_pct": 63.02333521277872,
+          "sm_pct": null,
+          "bg_pct": 34.86561444660372,
+          "glare_passthrough_pct": 99.54128440366972
+        },
+        "train/sequence_054": {
+          "domain": "normal",
+          "keep_pct": 48.97006623641304,
+          "gt_pct": 80.60641542019111,
+          "sm_pct": 97.91666666666666,
+          "bg_pct": 41.328946433233156,
+          "glare_passthrough_pct": null
+        },
+        "train/sequence_062": {
+          "domain": "normal",
+          "keep_pct": 45.57043987771739,
+          "gt_pct": 86.98046922601695,
+          "sm_pct": 99.26534986038556,
+          "bg_pct": 40.481353531470575,
+          "glare_passthrough_pct": null
+        },
+        "train/sequence_068": {
+          "domain": "normal",
+          "keep_pct": 45.252632472826086,
+          "gt_pct": 69.20353870610246,
+          "sm_pct": 97.5987611033193,
+          "bg_pct": 39.99943727400515,
+          "glare_passthrough_pct": null
+        },
+        "train/sequence_074": {
+          "domain": "normal",
+          "keep_pct": 38.698199728260875,
+          "gt_pct": 80.16016916600725,
+          "sm_pct": 94.56294091710758,
+          "bg_pct": 30.20486541655812,
+          "glare_passthrough_pct": null
+        },
+        "train/sequence_092": {
+          "domain": "normal",
+          "keep_pct": 44.337848165760875,
+          "gt_pct": 76.53119989978097,
+          "sm_pct": 100.0,
+          "bg_pct": 38.54895845493617,
+          "glare_passthrough_pct": null
+        }
+      },
+      "factor": 1.2,
+      "formula_def": "score=x_time; cc=mean(clamp(x_time, max=q95_active))/1.2; min_keep=0.10",
+      "param_source": "frozen_prior_q95_f12",
+      "used_dev_for_selection": false
+    },
+    "fixed_topk": {
+      "per_stage": [
+        {
+          "all": {
+            "keep_pct": 37.167119565217405,
+            "gt_pct": 71.01397717999576,
+            "sm_pct": 96.759941089838,
+            "bg_pct": 32.6838043385021,
+            "chal_glare_passthrough_pct": 100.0
+          },
+          "challenge": {
+            "keep_pct": 37.16711956521739,
+            "gt_pct": 70.50889771810446,
+            "sm_pct": 100.0,
+            "bg_pct": 33.89958959226267,
+            "chal_glare_passthrough_pct": 100.0
+          },
+          "normal": {
+            "keep_pct": 37.16711956521739,
+            "gt_pct": 71.32556992933111,
+            "sm_pct": 96.42276422764228,
+            "bg_pct": 31.38923858351833,
+            "chal_glare_passthrough_pct": null
+          }
+        },
+        {
+          "all": {
+            "keep_pct": 37.45923913043478,
+            "gt_pct": 71.67178856791641,
+            "sm_pct": 96.17224880382776,
+            "bg_pct": 32.72383471381175,
+            "chal_glare_passthrough_pct": 100.0
+          },
+          "challenge": {
+            "keep_pct": 37.45923913043478,
+            "gt_pct": 71.04485904784185,
+            "sm_pct": 100.0,
+            "bg_pct": 34.01861571461097,
+            "chal_glare_passthrough_pct": 100.0
+          },
+          "normal": {
+            "keep_pct": 37.45923913043478,
+            "gt_pct": 72.05954168098536,
+            "sm_pct": 95.72192513368984,
+            "bg_pct": 31.341718071957814,
+            "chal_glare_passthrough_pct": null
+          }
+        },
+        {
+          "all": {
+            "keep_pct": 38.23369565217392,
+            "gt_pct": 73.10763996929906,
+            "sm_pct": 93.24324324324324,
+            "bg_pct": 32.97664426676006,
+            "chal_glare_passthrough_pct": 100.0
+          },
+          "challenge": {
+            "keep_pct": 38.23369565217392,
+            "gt_pct": 72.37608139724686,
+            "sm_pct": 100.0,
+            "bg_pct": 34.44490734870578,
+            "chal_glare_passthrough_pct": 100.0
+          },
+          "normal": {
+            "keep_pct": 38.23369565217392,
+            "gt_pct": 73.55840150194449,
+            "sm_pct": 92.4812030075188,
+            "bg_pct": 31.399346184780633,
+            "chal_glare_passthrough_pct": null
+          }
+        },
+        {
+          "all": {
+            "keep_pct": 39.89130434782608,
+            "gt_pct": 75.3240133974079,
+            "sm_pct": 91.04477611940298,
+            "bg_pct": 33.673625840083815,
+            "chal_glare_passthrough_pct": 99.78118161925602
+          },
+          "challenge": {
+            "keep_pct": 39.89130434782608,
+            "gt_pct": 74.00306748466258,
+            "sm_pct": 100.0,
+            "bg_pct": 35.528638681836014,
+            "chal_glare_passthrough_pct": 99.78118161925602
+          },
+          "normal": {
+            "keep_pct": 39.89130434782608,
+            "gt_pct": 76.13289504578539,
+            "sm_pct": 90.1639344262295,
+            "bg_pct": 31.655194493356813,
+            "chal_glare_passthrough_pct": null
+          }
+        }
+      ],
+      "stage_avg": {
+        "all": {
+          "keep_pct": 38.18783967391305,
+          "gt_pct": 72.77935477865478,
+          "sm_pct": 94.30505231407798,
+          "bg_pct": 33.014477289789426,
+          "chal_glare_passthrough_pct": 99.945295404814
+        },
+        "challenge": {
+          "keep_pct": 38.18783967391305,
+          "gt_pct": 71.98322641196395,
+          "sm_pct": 100.0,
+          "bg_pct": 34.47293783435386,
+          "chal_glare_passthrough_pct": 99.945295404814
+        },
+        "normal": {
+          "keep_pct": 38.18783967391305,
+          "gt_pct": 73.2691020395116,
+          "sm_pct": 93.6974566987701,
+          "bg_pct": 31.446374333403398,
+          "chal_glare_passthrough_pct": null
+        }
+      },
+      "per_seq_stage_avg": {
+        "train/sequence_004": {
+          "domain": "challenge",
+          "keep_pct": 38.18783967391305,
+          "gt_pct": 86.94142118986608,
+          "sm_pct": 100.0,
+          "bg_pct": 33.43311029814203,
+          "glare_passthrough_pct": 100.0
+        },
+        "train/sequence_013": {
+          "domain": "challenge",
+          "keep_pct": 38.18783967391305,
+          "gt_pct": 97.40744567161761,
+          "sm_pct": null,
+          "bg_pct": 35.49583396823894,
+          "glare_passthrough_pct": 100.0
+        },
+        "train/sequence_016": {
+          "domain": "challenge",
+          "keep_pct": 38.18783967391305,
+          "gt_pct": 79.77254912889916,
+          "sm_pct": null,
+          "bg_pct": 30.030795990046826,
+          "glare_passthrough_pct": 100.0
+        },
+        "train/sequence_024": {
+          "domain": "challenge",
+          "keep_pct": 38.18783967391305,
+          "gt_pct": 49.94635672417868,
+          "sm_pct": null,
+          "bg_pct": 35.98138324838388,
+          "glare_passthrough_pct": 100.0
+        },
+        "train/sequence_030": {
+          "domain": "challenge",
+          "keep_pct": 38.18783967391305,
+          "gt_pct": 65.15881994899055,
+          "sm_pct": null,
+          "bg_pct": 36.98511506175904,
+          "glare_passthrough_pct": 99.54128440366972
+        },
+        "train/sequence_054": {
+          "domain": "normal",
+          "keep_pct": 38.18783967391305,
+          "gt_pct": 72.38426898987933,
+          "sm_pct": 96.52777777777777,
+          "bg_pct": 29.938307580995975,
+          "glare_passthrough_pct": null
+        },
+        "train/sequence_062": {
+          "domain": "normal",
+          "keep_pct": 38.18783967391305,
+          "gt_pct": 84.67363656560377,
+          "sm_pct": 95.63927075319607,
+          "bg_pct": 32.48154905719337,
+          "glare_passthrough_pct": null
+        },
+        "train/sequence_068": {
+          "domain": "normal",
+          "keep_pct": 38.18783967391305,
+          "gt_pct": 62.83067071658178,
+          "sm_pct": 89.78834629606018,
+          "bg_pct": 32.791870907732026,
+          "glare_passthrough_pct": null
+        },
+        "train/sequence_074": {
+          "domain": "normal",
+          "keep_pct": 38.18783967391305,
+          "gt_pct": 79.4737000673516,
+          "sm_pct": 94.56294091710758,
+          "bg_pct": 29.722843776103275,
+          "glare_passthrough_pct": null
+        },
+        "train/sequence_092": {
+          "domain": "normal",
+          "keep_pct": 38.18783967391305,
+          "gt_pct": 71.61794628109654,
+          "sm_pct": 100.0,
+          "bg_pct": 32.175042295802534,
+          "glare_passthrough_pct": null
+        }
+      },
+      "factor": null,
+      "formula_def": "score=x_time; fixed per-frame k_s=round(mu_s*N_s)",
+      "param_source": "iso_calibrated_on_dev_holdout",
+      "used_dev_for_selection": true
+    },
+    "R1_thresh_only": {
+      "per_stage": [
+        {
+          "all": {
+            "keep_pct": 36.94434442934783,
+            "gt_pct": 72.9585272994973,
+            "sm_pct": 99.04270986745213,
+            "bg_pct": 32.173947830729716,
+            "chal_glare_passthrough_pct": 100.0
+          },
+          "challenge": {
+            "keep_pct": 28.53546195652174,
+            "gt_pct": 66.41853526358253,
+            "sm_pct": 100.0,
+            "bg_pct": 24.822880194059753,
+            "chal_glare_passthrough_pct": 100.0
+          },
+          "normal": {
+            "keep_pct": 45.353226902173915,
+            "gt_pct": 76.99316789143757,
+            "sm_pct": 98.9430894308943,
+            "bg_pct": 40.00135024046194,
+            "chal_glare_passthrough_pct": null
+          }
+        },
+        {
+          "all": {
+            "keep_pct": 37.242391304347834,
+            "gt_pct": 73.56149075264011,
+            "sm_pct": 98.32535885167464,
+            "bg_pct": 32.215416502324,
+            "chal_glare_passthrough_pct": 100.0
+          },
+          "challenge": {
+            "keep_pct": 28.761684782608693,
+            "gt_pct": 66.73587554099895,
+            "sm_pct": 97.72727272727273,
+            "bg_pct": 24.871481468166948,
+            "chal_glare_passthrough_pct": 100.0
+          },
+          "normal": {
+            "keep_pct": 45.72309782608696,
+            "gt_pct": 77.78310332977627,
+            "sm_pct": 98.39572192513369,
+            "bg_pct": 40.054715056393924,
+            "chal_glare_passthrough_pct": null
+          }
+        },
+        {
+          "all": {
+            "keep_pct": 38.15978260869565,
+            "gt_pct": 74.8916132511876,
+            "sm_pct": 96.62162162162163,
+            "bg_pct": 32.62266528660727,
+            "chal_glare_passthrough_pct": 100.0
+          },
+          "challenge": {
+            "keep_pct": 29.42336956521739,
+            "gt_pct": 67.22890255182546,
+            "sm_pct": 86.66666666666667,
+            "bg_pct": 25.228080980068952,
+            "chal_glare_passthrough_pct": 100.0
+          },
+          "normal": {
+            "keep_pct": 46.89619565217391,
+            "gt_pct": 79.61311519377766,
+            "sm_pct": 97.74436090225564,
+            "bg_pct": 40.56638040629946,
+            "chal_glare_passthrough_pct": null
+          }
+        },
+        {
+          "all": {
+            "keep_pct": 40.45869565217391,
+            "gt_pct": 77.93068297655454,
+            "sm_pct": 97.01492537313433,
+            "bg_pct": 33.88316765900902,
+            "chal_glare_passthrough_pct": 99.78118161925602
+          },
+          "challenge": {
+            "keep_pct": 31.191304347826087,
+            "gt_pct": 68.59662576687117,
+            "sm_pct": 83.33333333333333,
+            "bg_pct": 26.407414672420558,
+            "chal_glare_passthrough_pct": 99.78118161925602
+          },
+          "normal": {
+            "keep_pct": 49.72608695652174,
+            "gt_pct": 83.64639586757455,
+            "sm_pct": 98.36065573770492,
+            "bg_pct": 42.017501734165734,
+            "chal_glare_passthrough_pct": null
+          }
+        }
+      ],
+      "stage_avg": {
+        "all": {
+          "keep_pct": 38.2013034986413,
+          "gt_pct": 74.83557856996988,
+          "sm_pct": 97.75115392847067,
+          "bg_pct": 32.723799319667506,
+          "chal_glare_passthrough_pct": 99.945295404814
+        },
+        "challenge": {
+          "keep_pct": 29.47795516304348,
+          "gt_pct": 67.24498478081952,
+          "sm_pct": 91.93181818181819,
+          "bg_pct": 25.332464328679052,
+          "chal_glare_passthrough_pct": 99.945295404814
+        },
+        "normal": {
+          "keep_pct": 46.92465183423913,
+          "gt_pct": 79.50894557064152,
+          "sm_pct": 98.36095699899714,
+          "bg_pct": 40.65998685933026,
+          "chal_glare_passthrough_pct": null
+        }
+      },
+      "per_seq_stage_avg": {
+        "train/sequence_004": {
+          "domain": "challenge",
+          "keep_pct": 24.24206012228261,
+          "gt_pct": 72.45785622681205,
+          "sm_pct": 91.93181818181819,
+          "bg_pct": 19.530657853279862,
+          "glare_passthrough_pct": 100.0
+        },
+        "train/sequence_013": {
+          "domain": "challenge",
+          "keep_pct": 22.40450917119565,
+          "gt_pct": 90.21081185517744,
+          "sm_pct": null,
+          "bg_pct": 19.325561850593733,
+          "glare_passthrough_pct": 100.0
+        },
+        "train/sequence_016": {
+          "domain": "challenge",
+          "keep_pct": 26.57434612771739,
+          "gt_pct": 65.09424241095341,
+          "sm_pct": null,
+          "bg_pct": 19.022062332591474,
+          "glare_passthrough_pct": 99.8991935483871
+        },
+        "train/sequence_024": {
+          "domain": "challenge",
+          "keep_pct": 35.86574388586956,
+          "gt_pct": 60.45833371673771,
+          "sm_pct": null,
+          "bg_pct": 31.336102961956126,
+          "glare_passthrough_pct": 100.0
+        },
+        "train/sequence_030": {
+          "domain": "challenge",
+          "keep_pct": 38.30311650815217,
+          "gt_pct": 66.10175588812811,
+          "sm_pct": null,
+          "bg_pct": 37.05985059132081,
+          "glare_passthrough_pct": 99.77064220183486
+        },
+        "train/sequence_054": {
+          "domain": "normal",
+          "keep_pct": 51.58780570652174,
+          "gt_pct": 82.09430790064773,
+          "sm_pct": 97.91666666666666,
+          "bg_pct": 44.22418993511472,
+          "glare_passthrough_pct": null
+        },
+        "train/sequence_062": {
+          "domain": "normal",
+          "keep_pct": 48.42365828804348,
+          "gt_pct": 88.16475446544845,
+          "sm_pct": 99.35447642010035,
+          "bg_pct": 43.538844330224435,
+          "glare_passthrough_pct": null
+        },
+        "train/sequence_068": {
+          "domain": "normal",
+          "keep_pct": 47.09566066576087,
+          "gt_pct": 70.7344214171805,
+          "sm_pct": 97.86757830762039,
+          "bg_pct": 41.911670182735165,
+          "glare_passthrough_pct": null
+        },
+        "train/sequence_074": {
+          "domain": "normal",
+          "keep_pct": 40.11022418478261,
+          "gt_pct": 81.08988844316914,
+          "sm_pct": 96.12544091710758,
+          "bg_pct": 31.71602252540849,
+          "glare_passthrough_pct": null
+        },
+        "train/sequence_092": {
+          "domain": "normal",
+          "keep_pct": 47.40591032608695,
+          "gt_pct": 78.58090819083279,
+          "sm_pct": 100.0,
+          "bg_pct": 41.80434306177541,
+          "glare_passthrough_pct": null
+        }
+      },
+      "factor": 1.4109,
+      "formula_def": "score=x_time; cc=(sum(R*x_time)/(sum(R)+1e-6))/factor*; R=1/(1+(g_s2/0.35)^2)",
+      "param_source": "frozen_from_prior_tau035 + iso_factor_on_dev_holdout",
+      "used_dev_for_selection": true
+    },
+    "Score_only_a10": {
+      "per_stage": [
+        {
+          "all": {
+            "keep_pct": 36.75794836956521,
+            "gt_pct": 72.45104502144639,
+            "sm_pct": 99.1899852724595,
+            "bg_pct": 32.03008247639204,
+            "chal_glare_passthrough_pct": 100.0
+          },
+          "challenge": {
+            "keep_pct": 27.140013586956517,
+            "gt_pct": 64.03464705971899,
+            "sm_pct": 100.0,
+            "bg_pct": 23.52429998702091,
+            "chal_glare_passthrough_pct": 100.0
+          },
+          "normal": {
+            "keep_pct": 46.37588315217391,
+            "gt_pct": 77.64327471650272,
+            "sm_pct": 99.10569105691057,
+            "bg_pct": 41.0870229977721,
+            "chal_glare_passthrough_pct": null
+          }
+        },
+        {
+          "all": {
+            "keep_pct": 37.112703804347824,
+            "gt_pct": 73.10107839302677,
+            "sm_pct": 98.32535885167464,
+            "bg_pct": 32.13150506948795,
+            "chal_glare_passthrough_pct": 100.0
+          },
+          "challenge": {
+            "keep_pct": 27.44266304347826,
+            "gt_pct": 64.47976371505439,
+            "sm_pct": 97.72727272727273,
+            "bg_pct": 23.648458376772,
+            "chal_glare_passthrough_pct": 100.0
+          },
+          "normal": {
+            "keep_pct": 46.78274456521739,
+            "gt_pct": 78.43332308415779,
+            "sm_pct": 98.39572192513369,
+            "bg_pct": 41.18675070592336,
+            "chal_glare_passthrough_pct": null
+          }
+        },
+        {
+          "all": {
+            "keep_pct": 38.18913043478261,
+            "gt_pct": 74.59912460845935,
+            "sm_pct": 96.62162162162163,
+            "bg_pct": 32.700528154149715,
+            "chal_glare_passthrough_pct": 100.0
+          },
+          "challenge": {
+            "keep_pct": 28.324456521739133,
+            "gt_pct": 65.28646825180913,
+            "sm_pct": 86.66666666666667,
+            "bg_pct": 24.222773682081378,
+            "chal_glare_passthrough_pct": 100.0
+          },
+          "normal": {
+            "keep_pct": 48.05380434782608,
+            "gt_pct": 80.33726699745206,
+            "sm_pct": 97.74436090225564,
+            "bg_pct": 41.80785097164206,
+            "chal_glare_passthrough_pct": null
+          }
+        },
+        {
+          "all": {
+            "keep_pct": 40.74565217391304,
+            "gt_pct": 77.93068297655454,
+            "sm_pct": 98.50746268656717,
+            "bg_pct": 34.22047887971789,
+            "chal_glare_passthrough_pct": 99.78118161925602
+          },
+          "challenge": {
+            "keep_pct": 30.495652173913047,
+            "gt_pct": 67.58052147239263,
+            "sm_pct": 100.0,
+            "bg_pct": 25.752746174970575,
+            "chal_glare_passthrough_pct": 99.78118161925602
+          },
+          "normal": {
+            "keep_pct": 50.995652173913044,
+            "gt_pct": 84.26860765437897,
+            "sm_pct": 98.36065573770492,
+            "bg_pct": 43.4341817405688,
+            "chal_glare_passthrough_pct": null
+          }
+        }
+      ],
+      "stage_avg": {
+        "all": {
+          "keep_pct": 38.201358695652175,
+          "gt_pct": 74.52048274987176,
+          "sm_pct": 98.16110710808073,
+          "bg_pct": 32.7706486449369,
+          "chal_glare_passthrough_pct": 99.945295404814
+        },
+        "challenge": {
+          "keep_pct": 28.35069633152174,
+          "gt_pct": 65.34535012474379,
+          "sm_pct": 96.09848484848486,
+          "bg_pct": 24.287069555211218,
+          "chal_glare_passthrough_pct": 99.945295404814
+        },
+        "normal": {
+          "keep_pct": 48.05202105978261,
+          "gt_pct": 80.17061811312288,
+          "sm_pct": 98.4016074055012,
+          "bg_pct": 41.87895160397659,
+          "chal_glare_passthrough_pct": null
+        }
+      },
+      "per_seq_stage_avg": {
+        "train/sequence_004": {
+          "domain": "challenge",
+          "keep_pct": 23.790803328804348,
+          "gt_pct": 71.34785709735264,
+          "sm_pct": 96.09848484848486,
+          "bg_pct": 19.14195519572052,
+          "glare_passthrough_pct": 100.0
+        },
+        "train/sequence_013": {
+          "domain": "challenge",
+          "keep_pct": 19.057065217391305,
+          "gt_pct": 86.65172220507293,
+          "sm_pct": null,
+          "bg_pct": 15.98572679973743,
+          "glare_passthrough_pct": 100.0
+        },
+        "train/sequence_016": {
+          "domain": "challenge",
+          "keep_pct": 24.807107676630434,
+          "gt_pct": 62.18378336830308,
+          "sm_pct": null,
+          "bg_pct": 17.473396961957103,
+          "glare_passthrough_pct": 99.8991935483871
+        },
+        "train/sequence_024": {
+          "domain": "challenge",
+          "keep_pct": 34.829526154891305,
+          "gt_pct": 58.75311837806121,
+          "sm_pct": null,
+          "bg_pct": 30.419818009711012,
+          "glare_passthrough_pct": 99.8898678414097
+        },
+        "train/sequence_030": {
+          "domain": "challenge",
+          "keep_pct": 39.268979279891305,
+          "gt_pct": 67.45491080529825,
+          "sm_pct": null,
+          "bg_pct": 38.00784545695118,
+          "glare_passthrough_pct": 100.0
+        },
+        "train/sequence_054": {
+          "domain": "normal",
+          "keep_pct": 53.167926290760875,
+          "gt_pct": 83.02667578843457,
+          "sm_pct": 98.26388888888889,
+          "bg_pct": 45.96568862403058,
+          "glare_passthrough_pct": null
+        },
+        "train/sequence_062": {
+          "domain": "normal",
+          "keep_pct": 49.62024456521739,
+          "gt_pct": 88.45367839336103,
+          "sm_pct": 99.39903969995775,
+          "bg_pct": 44.84829644647383,
+          "glare_passthrough_pct": null
+        },
+        "train/sequence_068": {
+          "domain": "normal",
+          "keep_pct": 48.36221976902174,
+          "gt_pct": 71.72312976466196,
+          "sm_pct": 97.86757830762039,
+          "bg_pct": 43.23915154606119,
+          "glare_passthrough_pct": null
+        },
+        "train/sequence_074": {
+          "domain": "normal",
+          "keep_pct": 40.63650645380435,
+          "gt_pct": 81.37448538988079,
+          "sm_pct": 96.12544091710758,
+          "bg_pct": 32.29465217191815,
+          "glare_passthrough_pct": null
+        },
+        "train/sequence_092": {
+          "domain": "normal",
+          "keep_pct": 48.473208220108695,
+          "gt_pct": 79.19978121307952,
+          "sm_pct": 100.0,
+          "bg_pct": 42.95398461320543,
+          "glare_passthrough_pct": null
+        }
+      },
+      "factor": 1.48135,
+      "formula_def": "score=R*x_time; cc=mean(x_time)/factor*; R=1/(1+(g_s2/0.35)^2)",
+      "param_source": "frozen_from_prior_tau035 + iso_factor_on_dev_holdout",
+      "used_dev_for_selection": true
+    },
+    "Score_only_a05": {
+      "per_stage": [
+        {
+          "all": {
+            "keep_pct": 36.75684442934782,
+            "gt_pct": 72.4500286048666,
+            "sm_pct": 99.1899852724595,
+            "bg_pct": 32.02896694289584,
+            "chal_glare_passthrough_pct": 100.0
+          },
+          "challenge": {
+            "keep_pct": 27.13797554347826,
+            "gt_pct": 64.0335053508091,
+            "sm_pct": 100.0,
+            "bg_pct": 23.522174101794842,
+            "chal_glare_passthrough_pct": 100.0
+          },
+          "normal": {
+            "keep_pct": 46.37571331521739,
+            "gt_pct": 77.64233559505082,
+            "sm_pct": 99.10569105691057,
+            "bg_pct": 41.08698328481734,
+            "chal_glare_passthrough_pct": null
+          }
+        },
+        {
+          "all": {
+            "keep_pct": 37.111345108695645,
+            "gt_pct": 73.09660837011789,
+            "sm_pct": 98.32535885167464,
+            "bg_pct": 32.13057701677455,
+            "chal_glare_passthrough_pct": 100.0
+          },
+          "challenge": {
+            "keep_pct": 27.441304347826083,
+            "gt_pct": 64.47830155573752,
+            "sm_pct": 97.72727272727273,
+            "bg_pct": 23.647110280284238,
+            "chal_glare_passthrough_pct": 100.0
+          },
+          "normal": {
+            "keep_pct": 46.78138586956521,
+            "gt_pct": 78.42699271102751,
+            "sm_pct": 98.39572192513369,
+            "bg_pct": 41.18627102980068,
+            "chal_glare_passthrough_pct": null
+          }
+        },
+        {
+          "all": {
+            "keep_pct": 38.18804347826088,
+            "gt_pct": 74.59497583338519,
+            "sm_pct": 96.62162162162163,
+            "bg_pct": 32.69990274959114,
+            "chal_glare_passthrough_pct": 100.0
+          },
+          "challenge": {
+            "keep_pct": 28.32065217391304,
+            "gt_pct": 65.2755862669351,
+            "sm_pct": 86.66666666666667,
+            "bg_pct": 24.219754741246582,
+            "chal_glare_passthrough_pct": 100.0
+          },
+          "normal": {
+            "keep_pct": 48.05543478260869,
+            "gt_pct": 80.33726699745206,
+            "sm_pct": 97.74436090225564,
+            "bg_pct": 41.80979685027113,
+            "chal_glare_passthrough_pct": null
+          }
+        },
+        {
+          "all": {
+            "keep_pct": 40.74891304347826,
+            "gt_pct": 77.93068297655454,
+            "sm_pct": 98.50746268656717,
+            "bg_pct": 34.22431196177139,
+            "chal_glare_passthrough_pct": 99.78118161925602
+          },
+          "challenge": {
+            "keep_pct": 30.495652173913047,
+            "gt_pct": 67.58052147239263,
+            "sm_pct": 100.0,
+            "bg_pct": 25.752746174970575,
+            "chal_glare_passthrough_pct": 99.78118161925602
+          },
+          "normal": {
+            "keep_pct": 51.00217391304348,
+            "gt_pct": 84.26860765437897,
+            "sm_pct": 98.36065573770492,
+            "bg_pct": 43.44218558241289,
+            "chal_glare_passthrough_pct": null
+          }
+        }
+      ],
+      "stage_avg": {
+        "all": {
+          "keep_pct": 38.20128651494565,
+          "gt_pct": 74.51807394623106,
+          "sm_pct": 98.16110710808073,
+          "bg_pct": 32.77093966775823,
+          "chal_glare_passthrough_pct": 99.945295404814
+        },
+        "challenge": {
+          "keep_pct": 28.348896059782604,
+          "gt_pct": 65.34197866146857,
+          "sm_pct": 96.09848484848486,
+          "bg_pct": 24.28544632457406,
+          "chal_glare_passthrough_pct": 99.945295404814
+        },
+        "normal": {
+          "keep_pct": 48.0536769701087,
+          "gt_pct": 80.16880073947733,
+          "sm_pct": 98.4016074055012,
+          "bg_pct": 41.881309186825504,
+          "chal_glare_passthrough_pct": null
+        }
+      },
+      "per_seq_stage_avg": {
+        "train/sequence_004": {
+          "domain": "challenge",
+          "keep_pct": 23.786854619565215,
+          "gt_pct": 71.33770840377484,
+          "sm_pct": 96.09848484848486,
+          "bg_pct": 19.138605848879862,
+          "glare_passthrough_pct": 100.0
+        },
+        "train/sequence_013": {
+          "domain": "challenge",
+          "keep_pct": 19.056598165760867,
+          "gt_pct": 86.65172220507293,
+          "sm_pct": null,
+          "bg_pct": 15.985242041420298,
+          "glare_passthrough_pct": 100.0
+        },
+        "train/sequence_016": {
+          "domain": "challenge",
+          "keep_pct": 24.80557914402174,
+          "gt_pct": 62.17776270272177,
+          "sm_pct": null,
+          "bg_pct": 17.47274673828016,
+          "glare_passthrough_pct": 99.8991935483871
+        },
+        "train/sequence_024": {
+          "domain": "challenge",
+          "keep_pct": 34.8291015625,
+          "gt_pct": 58.75311837806121,
+          "sm_pct": null,
+          "bg_pct": 30.419321777857775,
+          "glare_passthrough_pct": 99.8898678414097
+        },
+        "train/sequence_030": {
+          "domain": "challenge",
+          "keep_pct": 39.26634680706522,
+          "gt_pct": 67.46036627256511,
+          "sm_pct": null,
+          "bg_pct": 38.00488005275507,
+          "glare_passthrough_pct": 100.0
+        },
+        "train/sequence_054": {
+          "domain": "normal",
+          "keep_pct": 53.16469938858695,
+          "gt_pct": 83.02172232063559,
+          "sm_pct": 98.26388888888889,
+          "bg_pct": 45.96283252670753,
+          "glare_passthrough_pct": null
+        },
+        "train/sequence_062": {
+          "domain": "normal",
+          "keep_pct": 49.62279211956522,
+          "gt_pct": 88.45281903581673,
+          "sm_pct": 99.39903969995775,
+          "bg_pct": 44.851248244218105,
+          "glare_passthrough_pct": null
+        },
+        "train/sequence_068": {
+          "domain": "normal",
+          "keep_pct": 48.36111582880435,
+          "gt_pct": 71.7218514364997,
+          "sm_pct": 97.86757830762039,
+          "bg_pct": 43.23808544334895,
+          "glare_passthrough_pct": null
+        },
+        "train/sequence_074": {
+          "domain": "normal",
+          "keep_pct": 40.644743546195656,
+          "gt_pct": 81.3753221352759,
+          "sm_pct": 96.12544091710758,
+          "bg_pct": 32.30459810991162,
+          "glare_passthrough_pct": null
+        },
+        "train/sequence_092": {
+          "domain": "normal",
+          "keep_pct": 48.47503396739131,
+          "gt_pct": 79.19767060784763,
+          "sm_pct": 100.0,
+          "bg_pct": 42.95656504294004,
+          "glare_passthrough_pct": null
+        }
+      },
+      "factor": 1.48116,
+      "formula_def": "score=sqrt(R)*x_time; cc=mean(x_time)/factor*; R=1/(1+(g_s2/0.35)^2)",
+      "param_source": "frozen_from_prior_tau035 + iso_factor_on_dev_holdout",
+      "used_dev_for_selection": true
+    },
+    "R2_dual_a10": {
+      "per_stage": [
+        {
+          "all": {
+            "keep_pct": 36.94468410326087,
+            "gt_pct": 72.95838209712876,
+            "sm_pct": 99.04270986745213,
+            "bg_pct": 32.174351730788686,
+            "chal_glare_passthrough_pct": 100.0
+          },
+          "challenge": {
+            "keep_pct": 28.538111413043477,
+            "gt_pct": 66.41929640285579,
+            "sm_pct": 100.0,
+            "bg_pct": 24.825714707694512,
+            "chal_glare_passthrough_pct": 100.0
+          },
+          "normal": {
+            "keep_pct": 45.35125679347826,
+            "gt_pct": 76.99246355034865,
+            "sm_pct": 98.9430894308943,
+            "bg_pct": 39.999166027949975,
+            "chal_glare_passthrough_pct": null
+          }
+        },
+        {
+          "all": {
+            "keep_pct": 37.24266304347826,
+            "gt_pct": 73.56260825836732,
+            "sm_pct": 98.32535885167464,
+            "bg_pct": 32.21557117777623,
+            "chal_glare_passthrough_pct": 100.0
+          },
+          "challenge": {
+            "keep_pct": 28.76440217391305,
+            "gt_pct": 66.73733770031582,
+            "sm_pct": 97.72727272727273,
+            "bg_pct": 24.874327449641108,
+            "chal_glare_passthrough_pct": 100.0
+          },
+          "normal": {
+            "keep_pct": 45.72092391304347,
+            "gt_pct": 77.78400766879487,
+            "sm_pct": 98.39572192513369,
+            "bg_pct": 40.05199689169873,
+            "chal_glare_passthrough_pct": null
+          }
+        },
+        {
+          "all": {
+            "keep_pct": 38.159239130434784,
+            "gt_pct": 74.8895388636505,
+            "sm_pct": 96.62162162162163,
+            "bg_pct": 32.622352584327984,
+            "chal_glare_passthrough_pct": 100.0
+          },
+          "challenge": {
+            "keep_pct": 29.427173913043482,
+            "gt_pct": 67.22890255182546,
+            "sm_pct": 86.66666666666667,
+            "bg_pct": 25.23230749723767,
+            "chal_glare_passthrough_pct": 100.0
+          },
+          "normal": {
+            "keep_pct": 46.891304347826086,
+            "gt_pct": 79.60976263913102,
+            "sm_pct": 97.74436090225564,
+            "bg_pct": 40.56119139662196,
+            "chal_glare_passthrough_pct": null
+          }
+        },
+        {
+          "all": {
+            "keep_pct": 40.45869565217391,
+            "gt_pct": 77.92340177661279,
+            "sm_pct": 97.01492537313433,
+            "bg_pct": 33.884445353026855,
+            "chal_glare_passthrough_pct": 99.78118161925602
+          },
+          "challenge": {
+            "keep_pct": 31.195652173913054,
+            "gt_pct": 68.59662576687117,
+            "sm_pct": 83.33333333333333,
+            "bg_pct": 26.412318556296587,
+            "chal_glare_passthrough_pct": 99.78118161925602
+          },
+          "normal": {
+            "keep_pct": 49.721739130434784,
+            "gt_pct": 83.6346560225405,
+            "sm_pct": 98.36065573770492,
+            "bg_pct": 42.014833786884374,
+            "chal_glare_passthrough_pct": null
+          }
+        }
+      ],
+      "stage_avg": {
+        "all": {
+          "keep_pct": 38.20132048233695,
+          "gt_pct": 74.83348274893984,
+          "sm_pct": 97.75115392847067,
+          "bg_pct": 32.72418021147994,
+          "chal_glare_passthrough_pct": 99.945295404814
+        },
+        "challenge": {
+          "keep_pct": 29.481334918478268,
+          "gt_pct": 67.24554060546706,
+          "sm_pct": 91.93181818181819,
+          "bg_pct": 25.336167052717467,
+          "chal_glare_passthrough_pct": 99.945295404814
+        },
+        "normal": {
+          "keep_pct": 46.92130604619565,
+          "gt_pct": 79.50522247020376,
+          "sm_pct": 98.36095699899714,
+          "bg_pct": 40.656797025788755,
+          "chal_glare_passthrough_pct": null
+        }
+      },
+      "per_seq_stage_avg": {
+        "train/sequence_004": {
+          "domain": "challenge",
+          "keep_pct": 24.246433423913047,
+          "gt_pct": 72.45837957877671,
+          "sm_pct": 91.93181818181819,
+          "bg_pct": 19.53544379055642,
+          "glare_passthrough_pct": 100.0
+        },
+        "train/sequence_013": {
+          "domain": "challenge",
+          "keep_pct": 22.407523777173914,
+          "gt_pct": 90.21197426741531,
+          "sm_pct": null,
+          "bg_pct": 19.32866010114482,
+          "glare_passthrough_pct": 100.0
+        },
+        "train/sequence_016": {
+          "domain": "challenge",
+          "keep_pct": 26.575280230978265,
+          "gt_pct": 65.09532913123161,
+          "sm_pct": null,
+          "bg_pct": 19.02296509734763,
+          "glare_passthrough_pct": 99.8991935483871
+        },
+        "train/sequence_024": {
+          "domain": "challenge",
+          "keep_pct": 35.868461277173914,
+          "gt_pct": 60.45894021843591,
+          "sm_pct": null,
+          "bg_pct": 31.33921127374016,
+          "glare_passthrough_pct": 100.0
+        },
+        "train/sequence_030": {
+          "domain": "challenge",
+          "keep_pct": 38.30897588315217,
+          "gt_pct": 66.09949098506596,
+          "sm_pct": null,
+          "bg_pct": 37.066072623499856,
+          "glare_passthrough_pct": 99.77064220183486
+        },
+        "train/sequence_054": {
+          "domain": "normal",
+          "keep_pct": 51.59680706521739,
+          "gt_pct": 82.09549489010396,
+          "sm_pct": 97.91666666666666,
+          "bg_pct": 44.23519020903626,
+          "glare_passthrough_pct": null
+        },
+        "train/sequence_062": {
+          "domain": "normal",
+          "keep_pct": 48.41334069293478,
+          "gt_pct": 88.163465429132,
+          "sm_pct": 99.35447642010035,
+          "bg_pct": 43.52737983717908,
+          "glare_passthrough_pct": null
+        },
+        "train/sequence_068": {
+          "domain": "normal",
+          "keep_pct": 47.09867527173913,
+          "gt_pct": 70.73622594481444,
+          "sm_pct": 97.86757830762039,
+          "bg_pct": 41.914955344108996,
+          "glare_passthrough_pct": null
+        },
+        "train/sequence_074": {
+          "domain": "normal",
+          "keep_pct": 40.103303328804344,
+          "gt_pct": 81.08905169777402,
+          "sm_pct": 96.12544091710758,
+          "bg_pct": 31.707921033870985,
+          "glare_passthrough_pct": null
+        },
+        "train/sequence_092": {
+          "domain": "normal",
+          "keep_pct": 47.39440387228261,
+          "gt_pct": 78.55923917778529,
+          "sm_pct": 100.0,
+          "bg_pct": 41.794962863681505,
+          "glare_passthrough_pct": null
+        }
+      },
+      "factor": 1.41117,
+      "formula_def": "score=R*x_time; cc=(sum(R*x_time)/(sum(R)+1e-6))/factor*; R=1/(1+(g_s2/0.35)^2)",
+      "param_source": "frozen_from_prior_tau035 + iso_factor_on_dev_holdout",
+      "used_dev_for_selection": true
+    },
+    "R2_soft_a05": {
+      "per_stage": [
+        {
+          "all": {
+            "keep_pct": 36.94432744565217,
+            "gt_pct": 72.95867250186585,
+            "sm_pct": 99.04270986745213,
+            "bg_pct": 32.17390936405744,
+            "chal_glare_passthrough_pct": 100.0
+          },
+          "challenge": {
+            "keep_pct": 28.536413043478266,
+            "gt_pct": 66.41853526358253,
+            "sm_pct": 100.0,
+            "bg_pct": 24.82392448855677,
+            "chal_glare_passthrough_pct": 100.0
+          },
+          "normal": {
+            "keep_pct": 45.35224184782608,
+            "gt_pct": 76.99340267180052,
+            "sm_pct": 98.9430894308943,
+            "bg_pct": 40.00015885181905,
+            "chal_glare_passthrough_pct": null
+          }
+        },
+        {
+          "all": {
+            "keep_pct": 37.24252717391305,
+            "gt_pct": 73.5609319997765,
+            "sm_pct": 98.32535885167464,
+            "bg_pct": 32.215648515502345,
+            "chal_glare_passthrough_pct": 100.0
+          },
+          "challenge": {
+            "keep_pct": 28.762907608695652,
+            "gt_pct": 66.73587554099895,
+            "sm_pct": 97.72727272727273,
+            "bg_pct": 24.872829564654708,
+            "chal_glare_passthrough_pct": 100.0
+          },
+          "normal": {
+            "keep_pct": 45.72214673913043,
+            "gt_pct": 77.78219899075765,
+            "sm_pct": 98.39572192513369,
+            "bg_pct": 40.05375570414856,
+            "chal_glare_passthrough_pct": null
+          }
+        },
+        {
+          "all": {
+            "keep_pct": 38.15978260869565,
+            "gt_pct": 74.8916132511876,
+            "sm_pct": 96.62162162162163,
+            "bg_pct": 32.62266528660727,
+            "chal_glare_passthrough_pct": 100.0
+          },
+          "challenge": {
+            "keep_pct": 29.42608695652174,
+            "gt_pct": 67.22890255182546,
+            "sm_pct": 86.66666666666667,
+            "bg_pct": 25.231099920903752,
+            "chal_glare_passthrough_pct": 100.0
+          },
+          "normal": {
+            "keep_pct": 46.89347826086957,
+            "gt_pct": 79.61311519377766,
+            "sm_pct": 97.74436090225564,
+            "bg_pct": 40.563137275251016,
+            "chal_glare_passthrough_pct": null
+          }
+        },
+        {
+          "all": {
+            "keep_pct": 40.4586956521739,
+            "gt_pct": 77.92340177661279,
+            "sm_pct": 97.01492537313433,
+            "bg_pct": 33.884445353026855,
+            "chal_glare_passthrough_pct": 99.78118161925602
+          },
+          "challenge": {
+            "keep_pct": 31.191304347826087,
+            "gt_pct": 68.59662576687117,
+            "sm_pct": 83.33333333333333,
+            "bg_pct": 26.407414672420558,
+            "chal_glare_passthrough_pct": 99.78118161925602
+          },
+          "normal": {
+            "keep_pct": 49.72608695652174,
+            "gt_pct": 83.6346560225405,
+            "sm_pct": 98.36065573770492,
+            "bg_pct": 42.02016968144709,
+            "chal_glare_passthrough_pct": null
+          }
+        }
+      ],
+      "stage_avg": {
+        "all": {
+          "keep_pct": 38.201333220108694,
+          "gt_pct": 74.83365488236069,
+          "sm_pct": 97.75115392847067,
+          "bg_pct": 32.72416712979848,
+          "chal_glare_passthrough_pct": 99.945295404814
+        },
+        "challenge": {
+          "keep_pct": 29.479177989130438,
+          "gt_pct": 67.24498478081952,
+          "sm_pct": 91.93181818181819,
+          "bg_pct": 25.33381716163395,
+          "chal_glare_passthrough_pct": 99.945295404814
+        },
+        "normal": {
+          "keep_pct": 46.92348845108695,
+          "gt_pct": 79.50584321971908,
+          "sm_pct": 98.36095699899714,
+          "bg_pct": 40.65930537816643,
+          "chal_glare_passthrough_pct": null
+        }
+      },
+      "per_seq_stage_avg": {
+        "train/sequence_004": {
+          "domain": "challenge",
+          "keep_pct": 24.242994225543484,
+          "gt_pct": 72.45785622681205,
+          "sm_pct": 91.93181818181819,
+          "bg_pct": 19.53168167365406,
+          "glare_passthrough_pct": 100.0
+        },
+        "train/sequence_013": {
+          "domain": "challenge",
+          "keep_pct": 22.406801970108695,
+          "gt_pct": 90.21197426741531,
+          "sm_pct": null,
+          "bg_pct": 19.327910417810635,
+          "glare_passthrough_pct": 100.0
+        },
+        "train/sequence_016": {
+          "domain": "challenge",
+          "keep_pct": 26.574685801630437,
+          "gt_pct": 65.09424241095341,
+          "sm_pct": null,
+          "bg_pct": 19.022463697763634,
+          "glare_passthrough_pct": 99.8991935483871
+        },
+        "train/sequence_024": {
+          "domain": "challenge",
+          "keep_pct": 35.866635529891305,
+          "gt_pct": 60.45833371673771,
+          "sm_pct": null,
+          "bg_pct": 31.337155104551883,
+          "glare_passthrough_pct": 100.0
+        },
+        "train/sequence_030": {
+          "domain": "challenge",
+          "keep_pct": 38.30477241847826,
+          "gt_pct": 66.10062343659703,
+          "sm_pct": null,
+          "bg_pct": 37.06162085262732,
+          "glare_passthrough_pct": 99.77064220183486
+        },
+        "train/sequence_054": {
+          "domain": "normal",
+          "keep_pct": 51.59281589673913,
+          "gt_pct": 82.09430790064773,
+          "sm_pct": 97.91666666666666,
+          "bg_pct": 44.23052490527719,
+          "glare_passthrough_pct": null
+        },
+        "train/sequence_062": {
+          "domain": "normal",
+          "keep_pct": 48.42068614130435,
+          "gt_pct": 88.1643247866763,
+          "sm_pct": 99.35447642010035,
+          "bg_pct": 43.53557106782024,
+          "glare_passthrough_pct": null
+        },
+        "train/sequence_068": {
+          "domain": "normal",
+          "keep_pct": 47.096382472826086,
+          "gt_pct": 70.73494761665219,
+          "sm_pct": 97.86757830762039,
+          "bg_pct": 41.91243250582129,
+          "glare_passthrough_pct": null
+        },
+        "train/sequence_074": {
+          "domain": "normal",
+          "keep_pct": 40.10678498641305,
+          "gt_pct": 81.08988844316914,
+          "sm_pct": 96.12544091710758,
+          "bg_pct": 31.71192097445172,
+          "glare_passthrough_pct": null
+        },
+        "train/sequence_092": {
+          "domain": "normal",
+          "keep_pct": 47.400772758152165,
+          "gt_pct": 78.56397808962863,
+          "sm_pct": 100.0,
+          "bg_pct": 41.80169090171772,
+          "glare_passthrough_pct": null
+        }
+      },
+      "factor": 1.41102,
+      "formula_def": "score=sqrt(R)*x_time; cc=(sum(R*x_time)/(sum(R)+1e-6))/factor*; R=1/(1+(g_s2/0.35)^2)",
+      "param_source": "frozen_from_prior_tau035 + iso_factor_on_dev_holdout",
+      "used_dev_for_selection": true
+    }
+  }
+}
